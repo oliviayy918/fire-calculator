@@ -163,7 +163,8 @@
       fiNumber: fiNumber(p),
       ruleFiAge: rule,
       realPre: rates(p).pre, realPost: rates(p).post,
-      chanceAtGoal: chance(p, p.goalAge, draws)
+      chanceAtGoal: chance(p, p.goalAge, draws),
+      chanceAtRule: rule === null ? null : chance(p, Math.max(p.currentAge, Math.ceil(rule)), draws)
     };
     if (opts.sim !== false) out.simFiAge = simFiAge(p, draws);
     const chartAge = opts.chartAt === 'fi' && rule !== null ? Math.ceil(rule) : p.goalAge;

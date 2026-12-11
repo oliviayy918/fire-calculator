@@ -253,23 +253,27 @@ for (const id of ['chart', 'cmpChart']) { $(id).style.color = 'var(--mute)'; $(i
 /* ---------- results ---------- */
 function renderResults(p, r) {
   const rule = r.ruleFiAge;
+  const sim = r.simFiAge;
   $('sFin').textContent = short(r.fiNumber);
-  $('sAge').textContent = rule === null ? 'Not yet' : fmtAge(rule);
+  $('sAgeLab').textContent = `Safe age (${p.successTarget}%)`;
+  $('sAge').textContent = sim === null ? 'Not yet' : String(sim);
+  $('sChanceLab').textContent = `Odds at ${p.goalAge}`;
   $('sChance').textContent = pct(r.chanceAtGoal);
 
   $('rFin').textContent = money(r.fiNumber);
-  $('rFinHow').textContent = `${money(r.spending.withdrawBeforeSS)} a year ÷ ${p.wr}%`;
+  $('rFinHow').textContent = `${money(r.spending.withdrawBeforeSS)} a year ÷ ${p.wr}% withdrawal`;
+
+  $('rSimLab').textContent = 'Safe retirement age';
+  $('rSim').textContent = sim === null ? `Not by ${p.planAge}` : 'Age ' + sim;
+  $('rSimHow').textContent = sim === null ? `No age reaches ${p.successTarget}% before ${p.planAge}` : `Money lasts in ${p.successTarget}% of markets`;
+
   $('rAge').textContent = rule === null ? `Not by ${p.planAge}` : 'Age ' + fmtAge(rule);
   if (rule === null) $('rAgeHow').textContent = 'Try saving more or spending less';
-  else if (rule <= p.currentAge) $('rAgeHow').textContent = 'You are there now';
-  else {
-    const d = rule - p.goalAge;
-    $('rAgeHow').textContent = `In ${fmtAge(rule - p.currentAge)} years, ` + (Math.abs(d) < 0.05 ? 'right at your goal' : d < 0 ? `${fmtAge(-d)} before your goal` : `${fmtAge(d)} after your goal`);
-  }
-  $('rSimLab').textContent = `Age with ${p.successTarget}% chance`;
-  $('rSim').textContent = r.simFiAge === null ? `Not by ${p.planAge}` : 'Age ' + r.simFiAge;
-  $('rChanceLab').textContent = `Chance at goal age ${p.goalAge}`;
+  else $('rAgeHow').textContent = `If every year is average. ${r.chanceAtRule * 100 < p.successTarget ? 'Only ' : ''}${pct(r.chanceAtRule)} chance`;
+
+  $('rChanceLab').textContent = `Odds if you retire at ${p.goalAge}`;
   $('rChance').textContent = pct(r.chanceAtGoal);
+  $('rChanceHow').textContent = `Chance your money lasts to ${p.planAge}`;
 
   for (const b of document.querySelectorAll('[data-chart]')) b.setAttribute('aria-pressed', String(b.dataset.chart === state.chartAt));
   const out = r.expected.ranOutAge;
@@ -341,10 +345,10 @@ function renderCompare() {
     ['Healthcare', (x) => TIER_NAME[x.p.healthTier]],
     ['Return', (x) => x.p.returnPct + '%'],
     ['Spend a year', (x) => short(x.r.spending.total)],
-    ['FI number', (x) => short(x.r.fiNumber)],
-    ['Can retire at', (x) => x.r.ruleFiAge === null ? '–' : `<b>${fmtAge(x.r.ruleFiAge)}</b>`],
-    ['Simulation age', (x) => x.r.simFiAge === null ? '–' : x.r.simFiAge + ` <span class="small">(${x.p.successTarget}%)</span>`],
-    ['Chance at goal', (x) => pct(x.r.chanceAtGoal) + ` <span class="small">(${x.p.goalAge})</span>`],
+    ['Savings goal', (x) => short(x.r.fiNumber)],
+    ['Safe age', (x) => x.r.simFiAge === null ? '–' : `<b>${x.r.simFiAge}</b> <span class="small">(${x.p.successTarget}%)</span>`],
+    ['Earliest age, best case', (x) => x.r.ruleFiAge === null ? '–' : fmtAge(x.r.ruleFiAge) + ` <span class="small">(${pct(x.r.chanceAtRule)})</span>`],
+    ['Odds at goal age', (x) => pct(x.r.chanceAtGoal) + ` <span class="small">(${x.p.goalAge})</span>`],
     ['Money lasts', (x) => x.r.expected.ranOutAge === null ? x.p.planAge + '+' : String(x.r.expected.ranOutAge)]
   ];
   const w = Math.floor(66 / rows.length);

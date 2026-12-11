@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FIRE calculator</title>
-<meta name="description" content="A free FIRE (financial independence, retire early) calculator. People enter savings, investment return, inflation, a retirement city and a healthcare cost tier, then see their FI number, the age they can retire, a market simulation of how long the money lasts, and side-by-side scenario comparisons. Soft sage, sky and peach colors on a light background, built for phones.">
+<meta name="description" content="A free FIRE (financial independence, retire early) calculator. People enter savings, investment return, inflation, a retirement city and a healthcare cost tier, then see their savings goal, a safe retirement age from a market simulation, a best-case earliest age, and side-by-side scenario comparisons. Soft sage, sky and peach colors on a light background, built for phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -86,9 +86,9 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
   <div class="top"><h1 id="title">Plan</h1><span class="small">Today's dollars</span></div>
   <div class="chips" id="chips" role="group" aria-label="Scenarios"></div>
   <a class="strip" href="#results" aria-label="Open results">
-    <span><span class="small">FI number</span><b id="sFin">–</b></span>
-    <span class="fi"><span class="small">Can retire at</span><b id="sAge">–</b></span>
-    <span><span class="small">Chance at goal</span><b id="sChance">–</b></span>
+    <span><span class="small">Savings goal</span><b id="sFin">–</b></span>
+    <span class="fi"><span class="small" id="sAgeLab">Safe age (90%)</span><b id="sAge">–</b></span>
+    <span><span class="small" id="sChanceLab">Odds at goal</span><b id="sChance">–</b></span>
   </a>
 </header>
 
@@ -171,10 +171,10 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
 
 <section data-view="results" id="results">
   <div class="kpis">
-    <div class="kpi"><span class="small">FI number</span><b id="rFin">–</b><span class="small" id="rFinHow"></span></div>
-    <div class="kpi main"><span class="small">Can retire at (fixed rule)</span><b id="rAge">–</b><span class="small" id="rAgeHow"></span></div>
-    <div class="kpi"><span class="small" id="rSimLab">Age with 90% chance</span><b id="rSim">–</b><span class="small">Market simulation</span></div>
-    <div class="kpi"><span class="small" id="rChanceLab">Chance at your goal age</span><b id="rChance">–</b><span class="small">Money lasts to your plan age</span></div>
+    <div class="kpi"><span class="small">Savings goal</span><b id="rFin">–</b><span class="small" id="rFinHow"></span></div>
+    <div class="kpi main"><span class="small" id="rSimLab">Safe retirement age</span><b id="rSim">–</b><span class="small" id="rSimHow"></span></div>
+    <div class="kpi"><span class="small">Earliest age, best case</span><b id="rAge">–</b><span class="small" id="rAgeHow"></span></div>
+    <div class="kpi"><span class="small" id="rChanceLab">Odds if you retire at your goal</span><b id="rChance">–</b><span class="small" id="rChanceHow">Chance your money lasts</span></div>
   </div>
 
   <div class="card">
@@ -182,7 +182,7 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
     <span class="small" id="rLasts" style="margin-top:-8px"></span>
     <div class="seg" role="group" aria-label="Retirement age shown in the chart"><button type="button" data-chart="goal">At goal age</button><button type="button" data-chart="fi">At earliest age</button></div>
     <svg class="chart" id="chart" role="img" aria-label="Portfolio by age"></svg>
-    <div class="legend"><span><i style="height:10px;background:var(--sageBg);border:1px solid var(--sageLine)"></i>Middle 80% of market outcomes</span><span><i style="border-top:3px solid var(--sage)"></i>Typical outcome</span><span><i style="border-top:2px dashed var(--peach)"></i>FI number</span></div>
+    <div class="legend"><span><i style="height:10px;background:var(--sageBg);border:1px solid var(--sageLine)"></i>Middle 80% of market outcomes</span><span><i style="border-top:3px solid var(--sage)"></i>Typical outcome</span><span><i style="border-top:2px dashed var(--peach)"></i>Savings goal</span></div>
   </div>
 
   <div class="card">
@@ -192,7 +192,7 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
   </div>
 
   <div class="card">
-    <h2>What moves your retirement age most</h2>
+    <h2>What moves your earliest age most</h2>
     <div id="sens" class="sens"></div>
   </div>
 
@@ -202,8 +202,10 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
       <ul>
         <li>Everything is in today's dollars. Returns are turned into real returns by taking off fees and inflation.</li>
         <li>Before you retire, savings grow at your return minus fees and the inflation where you live now. After you retire, they grow at your return minus fees and the city's local inflation.</li>
-        <li>FI number = your yearly spend, grossed up for tax, divided by your withdrawal rate. Social Security is left out of this number to be safe.</li>
-        <li>Can retire at (fixed rule) is the age when your savings, plus home sale money and minus moving cost, first reach the FI number.</li>
+        <li>Savings goal (often called the FI number) = your yearly spend, grossed up for tax, divided by your withdrawal rate. Social Security is left out of this number to be safe.</li>
+        <li>Earliest age, best case, is the age when your savings, plus home sale money and minus moving cost, first reach the savings goal if markets earn exactly the average return every year. Real markets have bad years, so the chance shown under it is often well below your target.</li>
+        <li>Safe retirement age is the earliest whole age at which your money lasts to your plan age in at least your chosen share of simulated markets (90% unless you change it on the Plan page). Use this one to plan.</li>
+        <li>Odds if you retire at your goal is the share of simulated markets in which your money lasts to your plan age when you stop working at your goal age.</li>
         <li>The market simulation runs 1,000 possible markets with random yearly ups and downs. A plan succeeds if the money lasts to your plan age, counting Social Security from its start age and all one-off costs.</li>
         <li>Exchange rates are not modeled yet. Spending abroad is assumed to rise with the city's local inflation.</li>
       </ul>
@@ -251,8 +253,8 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
   <a href="#compare" data-nav="compare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Compare</a>
 </div></nav>
 
-<script src="cities.js?v=4"></script>
-<script src="engine.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="cities.js?v=5"></script>
+<script src="engine.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
