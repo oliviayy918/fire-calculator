@@ -178,10 +178,12 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
 <section data-view="results" id="results">
   <div class="kpis">
     <div class="kpi"><span class="small">Savings goal</span><b id="rFin">–</b><span class="small" id="rFinHow"></span></div>
-    <div class="kpi main"><span class="small lab" id="rSimLab">Safe retirement age</span><button type="button" class="info" id="simInfoBtn" aria-expanded="false" aria-controls="simInfo" aria-label="How the safe retirement age is calculated"><span aria-hidden="true">i</span></button><b id="rSim">–</b><span class="small" id="rSimHow"></span></div>
+    <div class="kpi main"><span class="small lab" id="rSimLab">Safe retirement age</span><button type="button" class="info" data-info="simInfo" aria-expanded="false" aria-controls="simInfo" aria-label="How the safe retirement age is calculated"><span aria-hidden="true">i</span></button><b id="rSim">–</b><span class="small" id="rSimHow"></span></div>
     <div class="kpiInfo" id="simInfo" hidden></div>
-    <div class="kpi"><span class="small">Earliest age, best case</span><b id="rAge">–</b><span class="small" id="rAgeHow"></span></div>
-    <div class="kpi"><span class="small" id="rChanceLab">If you retire at your goal</span><b id="rChance">–</b><span class="small" id="rChanceHow">Chance your money lasts</span></div>
+    <div class="kpi"><span class="small lab">Earliest age, best case</span><button type="button" class="info" data-info="ruleInfo" aria-expanded="false" aria-controls="ruleInfo" aria-label="What the earliest age means"><span aria-hidden="true">i</span></button><b id="rAge">–</b><span class="small" id="rAgeHow"></span></div>
+    <div class="kpi"><span class="small lab" id="rChanceLab">If you retire at your goal</span><button type="button" class="info" data-info="chanceInfo" aria-expanded="false" aria-controls="chanceInfo" aria-label="What this chance means"><span aria-hidden="true">i</span></button><b id="rChance">–</b><span class="small" id="rChanceHow">Chance your money lasts</span></div>
+    <div class="kpiInfo" id="ruleInfo" hidden></div>
+    <div class="kpiInfo" id="chanceInfo" hidden></div>
   </div>
 
   <div class="card">
@@ -260,8 +262,8 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
   <a href="#compare" data-nav="compare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Compare</a>
 </div></nav>
 
-<script src="cities.js?v=9"></script>
-<script src="engine.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="cities.js?v=10"></script>
+<script src="engine.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
