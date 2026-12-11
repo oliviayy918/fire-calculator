@@ -77,6 +77,7 @@ function fillForm() {
   for (const el of document.querySelectorAll('#plan [data-k]')) {
     const k = el.dataset.k;
     if (el.type === 'checkbox') el.checked = !!s[k];
+    else if (el.dataset.money) el.value = fmtMoneyInput(s[k]);
     else el.value = s[k] === undefined ? '' : s[k];
   }
   $('returnOut').textContent = s.returnPct + '%';
@@ -124,6 +125,25 @@ $('chips').addEventListener('click', (e) => {
 
 $('plan').addEventListener('input', onField);
 $('plan').addEventListener('change', onField);
+// Money fields show commas as you type; the stored value stays a plain number.
+function fmtMoneyInput(v) {
+  const n = Number(v);
+  return v === undefined || v === '' || !isFinite(n) ? '' : Math.round(n).toLocaleString('en-US');
+}
+function parseMoney(text) {
+  const t = String(text).replace(/[^0-9.\-]/g, '');
+  return t === '' || t === '-' ? NaN : parseFloat(t);
+}
+function reformatMoney(el) {
+  const caret = el.selectionStart === null ? el.value.length : el.selectionStart;
+  const digitsBefore = el.value.slice(0, caret).replace(/[^0-9]/g, '').length;
+  const v = parseMoney(el.value);
+  el.value = isNaN(v) ? '' : fmtMoneyInput(v);
+  let pos = 0, seen = 0;
+  while (pos < el.value.length && seen < digitsBefore) { if (/[0-9]/.test(el.value[pos])) seen++; pos++; }
+  if (document.activeElement === el && el.setSelectionRange) el.setSelectionRange(pos, pos);
+  return v;
+}
 function onField(e) {
   const el = e.target, k = el.dataset && el.dataset.k; if (!k) return;
   const s = cur();
@@ -131,8 +151,8 @@ function onField(e) {
   else if (k === 'name') { s.name = el.value; renderChips(); }
   else if (k === 'city') { if (e.type !== 'change') return; applyCity(s, el.value); fillForm(); }
   else {
-    const v = parseFloat(el.value);
-    if (isNaN(v)) return;
+    const v = el.dataset.money ? reformatMoney(el) : parseFloat(el.value);
+    if (isNaN(v)) { if (e.type === 'change') fillForm(); return; }
     s[k] = v;
     if (k === 'healthCost') s.healthTiers[s.healthTier] = v;
     if (k === 'returnPct') $('returnOut').textContent = v + '%';
@@ -216,8 +236,8 @@ function drawChart(svg, cfg) {
   if (cfg.vline) {
     const vx = x(cfg.vline.age);
     out += `<line x1="${vx}" x2="${vx}" y1="${T - 6}" y2="${H - B}" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/>`;
-    const anchor = vx > W * 0.7 ? 'end' : 'start';
-    out += `<text x="${vx + (anchor === 'start' ? 5 : -5)}" y="${T - 8}" text-anchor="${anchor}" font-weight="600" fill="var(--sageInk)">${esc(cfg.vline.label)}</text>`;
+    const anchor = vx > (L + W) / 2 ? 'end' : 'start';
+    out += `<text x="${Math.min(W - R, Math.max(L, vx + (anchor === 'start' ? 5 : -5)))}" y="${T - 8}" text-anchor="${anchor}" font-weight="600" fill="var(--sageInk)">${esc(cfg.vline.label)}</text>`;
   }
   for (const ln of cfg.lines) {
     const pts = ln.vals.map((v, i) => x(ln.start + i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ');
@@ -279,9 +299,9 @@ function renderResults(p, r) {
   const tierUp = p.healthTier === 'high' ? 'mid' : p.healthTier === 'mid' ? 'high' : 'mid';
   const variants = [
     ['Return 1% higher', { returnPct: p.returnPct + 1 }],
-    ['Spend $5,000 less a year', { living: Math.max(0, p.living - 5000) }],
+    ['Spend $5k less a year', { living: Math.max(0, p.living - 5000) }],
     [`Healthcare at ${TIER_NAME[tierUp].toLowerCase()} tier`, { healthCost: p.healthTiers[tierUp] }],
-    ['Inflation where you live now 1% higher', { inflNow: p.inflNow + 1 }],
+    ['Inflation now 1% higher', { inflNow: p.inflNow + 1 }],
     [`Withdrawal rate ${Math.round((p.wr + 0.5) * 10) / 10}%`, { wr: p.wr + 0.5 }]
   ];
   $('sens').innerHTML = variants.map(([label, change]) => {
@@ -296,7 +316,7 @@ function renderResults(p, r) {
       else if (d < 0) { txt = `${fmtAge(-d)} years sooner`; cls = 'good'; }
       else { txt = `${fmtAge(d)} years later`; cls = 'bad'; }
     }
-    return `<div class="row"><span style="color:var(--mute)">${esc(label)}</span><span class="${cls}">${txt}</span></div>`;
+    return `<div class="srow"><span class="slab" title="${esc(label)}">${esc(label)}</span><span class="sval ${cls}">${txt}</span></div>`;
   }).join('');
 }
 

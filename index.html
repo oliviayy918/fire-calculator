@@ -30,7 +30,7 @@ h2{margin:0;font-size:16px;font-weight:600}
 .chip[aria-pressed=true]{background:var(--sageBg);border-color:var(--sageLine);color:var(--sageInk);font-weight:600}
 .chip.add{border-style:dashed;background:transparent}
 .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit}
-.strip b{display:block;font-size:19px;line-height:1.2}
+.strip>*{min-width:0}.strip b{display:block;font-size:clamp(16px,4.8vw,19px);line-height:1.2;white-space:nowrap}
 .strip .fi b{color:var(--sageInk)}
 main section[data-view]{display:none;padding-top:16px}
 main section[data-view].on{display:flex;flex-direction:column;gap:14px}
@@ -44,7 +44,7 @@ main section[data-view].on{display:flex;flex-direction:column;gap:14px}
 select{height:44px;border:1px solid var(--fline);border-radius:10px;background:var(--field);padding:0 10px;font-size:16px;max-width:60%}
 .hint{margin:0;padding:10px 12px;border-radius:10px;background:var(--skyBg);color:var(--skyInk);font-size:14px;line-height:1.45}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:12px;background:light-dark(#EFF1EC,#171C19)}
-.seg button{height:40px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--mute);font-size:15px;font-weight:500;cursor:pointer}
+.seg button{height:40px;min-width:0;padding:0 6px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--mute);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg button[aria-pressed=true]{background:var(--card);border-color:var(--sageLine);color:var(--sageInk);font-weight:600}
 input[type=range]{width:100%;accent-color:var(--sage);height:32px}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--sage);flex:none}
@@ -54,8 +54,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--sage);flex:none}
 .btn.warn{background:var(--card);color:var(--peachInk);border:1px solid var(--fline)}
 .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}
-.kpi b{font-size:24px;line-height:1.2}
+.kpi{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.kpi b{font-size:clamp(18px,5.4vw,24px);line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kpi.main{background:var(--sageBg);border-color:var(--sageLine)}
 .kpi.main b,.kpi.main .small{color:var(--sageInk)}
 svg.chart{width:100%;height:220px;display:block}
@@ -76,6 +76,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);bord
 nav div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 nav a{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:500}
 nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
+.sens{display:flex;flex-direction:column;gap:0;font-size:14px}.sens .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.sens .srow:last-child{border-bottom:0}.sens .slab{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sens .sval{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .foot{font-size:13px;line-height:1.5;color:var(--mute);text-align:center;margin:4px 0 0}
 </style>
 </head>
@@ -106,10 +107,10 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
 
   <div class="card">
     <h2>Your money today</h2>
-    <div class="row"><label for="savings">Invested savings</label><div class="fld"><span>$</span><input id="savings" type="number" inputmode="numeric" data-k="savings"></div></div>
-    <div class="row"><label for="annualSavings">Saved per year</label><div class="fld"><span>$</span><input id="annualSavings" type="number" inputmode="numeric" data-k="annualSavings"></div></div>
+    <div class="row"><label for="savings">Invested savings</label><div class="fld"><span>$</span><input id="savings" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="savings"></div></div>
+    <div class="row"><label for="annualSavings">Saved per year</label><div class="fld"><span>$</span><input id="annualSavings" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="annualSavings"></div></div>
     <div class="row"><label for="savingsGrowth">Savings grow per year, above inflation</label><div class="fld"><input id="savingsGrowth" type="number" inputmode="decimal" step="0.5" data-k="savingsGrowth"><span>%</span></div></div>
-    <div class="row"><label for="homeEquity">Home equity</label><div class="fld"><span>$</span><input id="homeEquity" type="number" inputmode="numeric" data-k="homeEquity"></div></div>
+    <div class="row"><label for="homeEquity">Home equity</label><div class="fld"><span>$</span><input id="homeEquity" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="homeEquity"></div></div>
     <label class="check"><input id="sellHome" type="checkbox" data-k="sellHome">Sell the home when I retire and invest the money</label>
     <div class="row"><label for="sellCostPct">Selling costs</label><div class="fld"><input id="sellCostPct" type="number" inputmode="decimal" data-k="sellCostPct"><span>%</span></div></div>
   </div>
@@ -137,26 +138,26 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
     <div class="seg" role="group" aria-labelledby="lifeLab"><button type="button" data-seg="lifestyle" data-v="local">Local</button><button type="button" data-seg="lifestyle" data-v="expat">Comfortable</button><button type="button" data-seg="lifestyle" data-v="premium">Premium</button></div>
     <p class="small" style="margin:0">Local is the typical budget of someone living there (1×). Comfortable is for an expat, and adds 40% for a nicer flat in a popular area, eating out and imported goods (1.4×). Premium doubles it for a large central flat and frequent dining out (2×).</p>
     <div class="row"><label for="inflCity">Local inflation in that city</label><div class="fld"><input id="inflCity" type="number" inputmode="decimal" step="0.1" data-k="inflCity"><span>%</span></div></div>
-    <div class="row"><label for="living">Living spend per year, rent included</label><div class="fld"><span>$</span><input id="living" type="number" inputmode="numeric" data-k="living"></div></div>
+    <div class="row"><label for="living">Living spend per year, rent included</label><div class="fld"><span>$</span><input id="living" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="living"></div></div>
     <div class="row"><span class="lab" id="tierLab">Healthcare cost tier, by local standard</span></div>
     <div class="seg" role="group" aria-labelledby="tierLab"><button type="button" data-seg="healthTier" data-v="low">Low</button><button type="button" data-seg="healthTier" data-v="mid">Mid</button><button type="button" data-seg="healthTier" data-v="high">High</button></div>
     <p class="small" style="margin:0">Low is public or basic local cover, mid is good private local insurance, high is a premium international plan. These are premiums only, so add room for co-pays.</p>
-    <div class="row"><label for="healthCost">Healthcare per person per year</label><div class="fld"><span>$</span><input id="healthCost" type="number" inputmode="numeric" data-k="healthCost"></div></div>
-    <div class="row"><label for="travel">Travel budget per year</label><div class="fld"><span>$</span><input id="travel" type="number" inputmode="numeric" data-k="travel"></div></div>
-    <div class="row"><label for="other">Other spending per year</label><div class="fld"><span>$</span><input id="other" type="number" inputmode="numeric" data-k="other"></div></div>
+    <div class="row"><label for="healthCost">Healthcare per person per year</label><div class="fld"><span>$</span><input id="healthCost" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="healthCost"></div></div>
+    <div class="row"><label for="travel">Travel budget per year</label><div class="fld"><span>$</span><input id="travel" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="travel"></div></div>
+    <div class="row"><label for="other">Other spending per year</label><div class="fld"><span>$</span><input id="other" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="other"></div></div>
   </div>
 
   <div class="card">
     <h2>Taxes and later income</h2>
     <div class="row"><label for="tax">Tax on money you withdraw</label><div class="fld"><input id="tax" type="number" inputmode="decimal" data-k="tax"><span>%</span></div></div>
-    <div class="row"><label for="ssAmount">Social Security or pension per year</label><div class="fld"><span>$</span><input id="ssAmount" type="number" inputmode="numeric" data-k="ssAmount"></div></div>
+    <div class="row"><label for="ssAmount">Social Security or pension per year</label><div class="fld"><span>$</span><input id="ssAmount" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="ssAmount"></div></div>
     <div class="row"><label for="ssAge">Starting at age</label><div class="fld"><input id="ssAge" type="number" inputmode="numeric" data-k="ssAge"></div></div>
   </div>
 
   <div class="card">
     <h2>One-off costs</h2>
-    <div class="row"><label for="movingCost">Moving cost when you retire</label><div class="fld"><span>$</span><input id="movingCost" type="number" inputmode="numeric" data-k="movingCost"></div></div>
-    <div class="row"><label for="oneOffAmount">Another one-off cost</label><div class="fld"><span>$</span><input id="oneOffAmount" type="number" inputmode="numeric" data-k="oneOffAmount"></div></div>
+    <div class="row"><label for="movingCost">Moving cost when you retire</label><div class="fld"><span>$</span><input id="movingCost" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="movingCost"></div></div>
+    <div class="row"><label for="oneOffAmount">Another one-off cost</label><div class="fld"><span>$</span><input id="oneOffAmount" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="oneOffAmount"></div></div>
     <div class="row"><label for="oneOffAge">At age (0 for none)</label><div class="fld"><input id="oneOffAge" type="number" inputmode="numeric" data-k="oneOffAge"></div></div>
   </div>
 
@@ -177,8 +178,9 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
   </div>
 
   <div class="card">
-    <div class="row"><h2>Portfolio by age</h2><span class="small" id="rLasts"></span></div>
-    <div class="seg" role="group" aria-label="Retirement age shown in the chart"><button type="button" data-chart="goal">Retire at goal age</button><button type="button" data-chart="fi">Retire at FI age</button></div>
+    <h2>Portfolio by age</h2>
+    <span class="small" id="rLasts" style="margin-top:-8px"></span>
+    <div class="seg" role="group" aria-label="Retirement age shown in the chart"><button type="button" data-chart="goal">At goal age</button><button type="button" data-chart="fi">At earliest age</button></div>
     <svg class="chart" id="chart" role="img" aria-label="Portfolio by age"></svg>
     <div class="legend"><span><i style="height:10px;background:var(--sageBg);border:1px solid var(--sageLine)"></i>Middle 80% of market outcomes</span><span><i style="border-top:3px solid var(--sage)"></i>Typical outcome</span><span><i style="border-top:2px dashed var(--peach)"></i>FI number</span></div>
   </div>
@@ -190,8 +192,8 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
   </div>
 
   <div class="card">
-    <h2>What moves your FI age most</h2>
-    <div id="sens" style="display:flex;flex-direction:column;gap:8px;font-size:15px"></div>
+    <h2>What moves your retirement age most</h2>
+    <div id="sens" class="sens"></div>
   </div>
 
   <div class="card">
