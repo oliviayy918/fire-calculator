@@ -1,0 +1,366 @@
+{
+const KEY = 'fire-calc-v3';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const CITY = Object.fromEntries(window.CITIES.map((c) => [c.id, c]));
+const TIER_NAME = { low: 'Low', mid: 'Mid', high: 'High' };
+// Lifestyle multiplies the city's typical local living cost (livingcost.org).
+const LIFE = { local: 1, expat: 1.4, premium: 2 };
+const LIFE_NAME = { local: 'Local', expat: 'Comfortable expat', premium: 'Premium' };
+const cityLiving = (s, c) => Math.round(c.living * (s.people === 2 ? 1.6 : 1) * (LIFE[s.lifestyle] || 1) / 100) * 100;
+const NUM_KEYS = ['currentAge', 'goalAge', 'planAge', 'savings', 'annualSavings', 'savingsGrowth', 'homeEquity', 'sellCostPct', 'returnPct', 'feePct', 'volPct', 'inflNow', 'inflCity', 'wr', 'tax', 'living', 'healthCost', 'travel', 'other', 'ssAmount', 'ssAge', 'movingCost', 'oneOffAmount', 'oneOffAge', 'successTarget'];
+
+const BASE = {
+  name: 'Base', currentAge: 35, goalAge: 50, planAge: 90, savings: 250000, annualSavings: 40000, savingsGrowth: 0,
+  homeEquity: 0, sellHome: false, sellCostPct: 6, returnPct: 7, feePct: 0.2, volPct: 15, inflNow: 3, wr: 3.5,
+  successTarget: 90, tax: 10, city: 'lisbon', people: 1, lifestyle: 'expat', inflCity: 1.9, living: 33000, healthTier: 'mid',
+  healthTiers: { low: 800, mid: 2000, high: 5500 }, healthCost: 2000, travel: 8000, other: 0,
+  ssAmount: 0, ssAge: 67, movingCost: 10000, oneOffAmount: 0, oneOffAge: 0
+};
+
+function applyCity(s, id) {
+  const c = CITY[id];
+  if (!c) { s.city = 'custom'; return; }
+  s.city = id;
+  s.inflCity = c.infl;
+  s.living = cityLiving(s, c);
+  s.healthTiers = { low: c.health[0], mid: c.health[1], high: c.health[2] };
+  s.healthCost = s.healthTiers[s.healthTier];
+}
+function preset(id, name, city, tier, extra, lifestyle) {
+  const s = Object.assign({}, BASE, { id: id, name: name, healthTier: tier, lifestyle: lifestyle || 'expat' });
+  applyCity(s, city);
+  return Object.assign(s, extra);
+}
+function defaults() {
+  return [
+    preset('s1', 'Base', 'lisbon', 'mid', {}),
+    preset('s2', 'Lean', 'chiangmai', 'low', { travel: 6000 }, 'local'),
+    preset('s3', 'Comfort', 'valencia', 'high', { travel: 12000, returnPct: 6 }, 'premium')
+  ];
+}
+
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
+if (!state || !Array.isArray(state.scenarios) || !state.scenarios.length) {
+  state = { scenarios: defaults(), active: 's1', compare: ['s1', 's2', 's3'], chartAt: 'goal' };
+}
+state.scenarios = state.scenarios.map((s) => Object.assign({}, BASE, s, { healthTiers: Object.assign({}, BASE.healthTiers, s.healthTiers) }));
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage may be off */ } }
+const cur = () => state.scenarios.find((s) => s.id === state.active) || state.scenarios[0];
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+function params(s) {
+  const p = Object.assign({}, BASE, s);
+  for (const k of NUM_KEYS) { p[k] = Number(p[k]); if (!isFinite(p[k])) p[k] = Number(BASE[k]) || 0; }
+  p.currentAge = clamp(Math.round(p.currentAge), 16, 95);
+  p.planAge = clamp(Math.round(p.planAge), p.currentAge + 1, 115);
+  p.goalAge = clamp(Math.round(p.goalAge), p.currentAge, p.planAge - 1);
+  p.ssAge = Math.round(p.ssAge); p.oneOffAge = Math.round(p.oneOffAge);
+  p.wr = clamp(p.wr, 0.5, 20); p.tax = clamp(p.tax, 0, 80); p.volPct = clamp(p.volPct, 0, 60);
+  p.people = p.people === 2 ? 2 : 1; if (!LIFE[p.lifestyle]) p.lifestyle = 'expat'; p.sellHome = !!p.sellHome; p.sims = 1000;
+  return p;
+}
+
+/* ---------- formatting ---------- */
+const money = (v) => (v < 0 ? '-$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-US');
+const short = (v) => v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'k' : '$' + Math.round(v);
+const fmtAge = (a) => (Math.round(a * 10) / 10).toFixed(1).replace(/\.0$/, '');
+const pct = (x) => Math.round(x * 100) + '%';
+
+/* ---------- form ---------- */
+const citySel = $('city');
+citySel.innerHTML = window.CITIES.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('') + '<option value="custom">My own numbers</option>';
+
+function fillForm() {
+  const s = cur();
+  for (const el of document.querySelectorAll('#plan [data-k]')) {
+    const k = el.dataset.k;
+    if (el.type === 'checkbox') el.checked = !!s[k];
+    else el.value = s[k] === undefined ? '' : s[k];
+  }
+  $('returnOut').textContent = s.returnPct + '%';
+  for (const b of document.querySelectorAll('[data-seg]')) b.setAttribute('aria-pressed', String(String(s[b.dataset.seg]) === b.dataset.v));
+  renderCitySrc(s);
+  renderChips();
+}
+
+function renderCitySrc(s) {
+  const el = $('citySrc');
+  if (!el) return;
+  const c = CITY[s.city];
+  if (!c) { el.textContent = 'You are using your own numbers.'; return; }
+  const src = window.CITY_SOURCES || {};
+  const tiers = ['low', 'mid', 'high'];
+  const join = (a) => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const groups = {};
+  const est = [];
+  tiers.forEach((t, i) => { const id = c.hs && c.hs[i]; if (id) (groups[id] = groups[id] || []).push(t); else est.push(t); });
+  const parts = Object.keys(groups).map((id) => join(groups[id]) + ' from ' + src[id].name.split(',')[0]);
+  if (est.length) parts.push(est.length === 3 ? 'all three tiers estimated' : join(est) + ' estimated');
+  const hText = 'healthcare ' + parts.join(', ');
+  el.textContent = 'Sources for ' + c.name + ': living cost from livingcost.org (updated June 21, 2026), inflation from the IMF projection for 2031 (October 2026), ' + hText + '. Full list under Sources on the Results page.';
+}
+
+function renderChips() {
+  $('chips').innerHTML = state.scenarios.map((s) => `<button type="button" class="chip" data-id="${esc(s.id)}" aria-pressed="${s.id === state.active}">${esc(s.name || 'Untitled')}</button>`).join('') +
+    '<button type="button" class="chip add" data-add="1">+ New</button>';
+}
+
+function newScenario() {
+  const s = Object.assign({}, cur(), { id: 's' + Date.now().toString(36), name: 'Scenario ' + (state.scenarios.length + 1) });
+  s.healthTiers = Object.assign({}, s.healthTiers);
+  state.scenarios.push(s);
+  state.active = s.id;
+  if (state.compare.length < 3) state.compare.push(s.id);
+  fillForm(); schedule();
+}
+
+$('chips').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.add) { newScenario(); return; }
+  state.active = b.dataset.id; fillForm(); schedule();
+});
+
+$('plan').addEventListener('input', onField);
+$('plan').addEventListener('change', onField);
+function onField(e) {
+  const el = e.target, k = el.dataset && el.dataset.k; if (!k) return;
+  const s = cur();
+  if (el.type === 'checkbox') s[k] = el.checked;
+  else if (k === 'name') { s.name = el.value; renderChips(); }
+  else if (k === 'city') { if (e.type !== 'change') return; applyCity(s, el.value); fillForm(); }
+  else {
+    const v = parseFloat(el.value);
+    if (isNaN(v)) return;
+    s[k] = v;
+    if (k === 'healthCost') s.healthTiers[s.healthTier] = v;
+    if (k === 'returnPct') $('returnOut').textContent = v + '%';
+  }
+  schedule();
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-seg],[data-chart]'); if (!b) return;
+  const s = cur();
+  if (b.dataset.chart) { state.chartAt = b.dataset.chart; schedule(); return; }
+  const k = b.dataset.seg, v = b.dataset.v;
+  if (k === 'people') {
+    s.people = Number(v);
+    if (CITY[s.city]) s.living = cityLiving(s, CITY[s.city]);
+  } else if (k === 'lifestyle') {
+    s.lifestyle = v;
+    if (CITY[s.city]) s.living = cityLiving(s, CITY[s.city]);
+  } else if (k === 'healthTier') {
+    s.healthTier = v; s.healthCost = s.healthTiers[v];
+  }
+  fillForm(); schedule();
+});
+
+$('saveNew').addEventListener('click', newScenario);
+$('resetOne').addEventListener('click', () => {
+  const s = cur();
+  const d = defaults().find((x) => x.name === s.name) || preset(s.id, s.name, 'lisbon', 'mid', {});
+  Object.assign(s, d, { id: s.id, name: s.name });
+  fillForm(); schedule();
+});
+let delArmed = 0;
+$('delOne').addEventListener('click', () => {
+  const note = $('delNote');
+  if (state.scenarios.length < 2) { note.textContent = 'Keep at least one scenario.'; return; }
+  if (Date.now() - delArmed > 4000) { delArmed = Date.now(); $('delOne').textContent = 'Tap again to delete'; setTimeout(() => { $('delOne').textContent = 'Delete this scenario'; }, 4000); return; }
+  const id = state.active;
+  state.scenarios = state.scenarios.filter((s) => s.id !== id);
+  state.compare = state.compare.filter((x) => x !== id);
+  state.active = state.scenarios[0].id;
+  delArmed = 0; $('delOne').textContent = 'Delete this scenario'; note.textContent = 'Scenario deleted.';
+  fillForm(); schedule();
+});
+
+/* ---------- chart ---------- */
+function niceStep(raw) {
+  const pow = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / pow;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * pow;
+}
+const charts = new Map();
+function drawChart(svg, cfg) {
+  if (cfg) charts.set(svg, cfg); else cfg = charts.get(svg);
+  if (!cfg) return;
+  const W = svg.clientWidth || 340, H = svg.clientHeight || 220;
+  const L = 48, R = 12, T = 22, B = 26;
+  const a0 = cfg.from, a1 = cfg.to;
+  let max = cfg.hline ? cfg.hline.v : 0;
+  for (const ln of cfg.lines) for (const v of ln.vals) if (v > max) max = v;
+  if (cfg.band) for (const v of cfg.band.hi) if (v > max) max = v;
+  max = Math.max(max * 1.08, 1000);
+  const x = (a) => L + (a - a0) / Math.max(1, a1 - a0) * (W - L - R);
+  const y = (v) => T + (1 - Math.max(0, v) / max) * (H - T - B);
+  let out = '';
+  const step = niceStep(max / 4);
+  for (let v = 0; v <= max; v += step) {
+    out += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;
+    out += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
+  }
+  const ticks = [a0];
+  for (let a = Math.ceil((a0 + 3) / 10) * 10; a <= a1 - 4; a += 10) ticks.push(a);
+  ticks.push(a1);
+  for (const a of ticks) out += `<text x="${x(a)}" y="${H - 6}" text-anchor="middle">${a}</text>`;
+  if (cfg.band) {
+    const b = cfg.band, n = b.hi.length;
+    let d = '';
+    for (let i = 0; i < n; i++) d += (i ? 'L' : 'M') + x(b.start + i) + ' ' + y(b.hi[i]);
+    for (let i = n - 1; i >= 0; i--) d += 'L' + x(b.start + i) + ' ' + y(b.lo[i]);
+    out += `<path d="${d}Z" fill="var(--sageBg)" stroke="var(--sageLine)" stroke-width="1"/>`;
+  }
+  if (cfg.hline) out += `<line x1="${L}" x2="${W - R}" y1="${y(cfg.hline.v)}" y2="${y(cfg.hline.v)}" stroke="var(--peach)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  if (cfg.vline) {
+    const vx = x(cfg.vline.age);
+    out += `<line x1="${vx}" x2="${vx}" y1="${T - 6}" y2="${H - B}" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/>`;
+    const anchor = vx > W * 0.7 ? 'end' : 'start';
+    out += `<text x="${vx + (anchor === 'start' ? 5 : -5)}" y="${T - 8}" text-anchor="${anchor}" font-weight="600" fill="var(--sageInk)">${esc(cfg.vline.label)}</text>`;
+  }
+  for (const ln of cfg.lines) {
+    const pts = ln.vals.map((v, i) => x(ln.start + i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ');
+    out += `<polyline points="${pts}" fill="none" stroke="${ln.color}" stroke-width="${ln.width || 2.5}" stroke-linejoin="round" stroke-linecap="round"${ln.dash ? ` stroke-dasharray="${ln.dash}"` : ''}/>`;
+  }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = out;
+}
+const ro = new ResizeObserver((entries) => { for (const en of entries) drawChart(en.target); });
+ro.observe($('chart')); ro.observe($('cmpChart'));
+for (const id of ['chart', 'cmpChart']) { $(id).style.color = 'var(--mute)'; $(id).style.fontSize = '11px'; }
+
+/* ---------- results ---------- */
+function renderResults(p, r) {
+  const rule = r.ruleFiAge;
+  $('sFin').textContent = short(r.fiNumber);
+  $('sAge').textContent = rule === null ? 'Not yet' : fmtAge(rule);
+  $('sChance').textContent = pct(r.chanceAtGoal);
+
+  $('rFin').textContent = money(r.fiNumber);
+  $('rFinHow').textContent = `${money(r.spending.withdrawBeforeSS)} a year ÷ ${p.wr}%`;
+  $('rAge').textContent = rule === null ? `Not by ${p.planAge}` : 'Age ' + fmtAge(rule);
+  if (rule === null) $('rAgeHow').textContent = 'Try saving more or spending less';
+  else if (rule <= p.currentAge) $('rAgeHow').textContent = 'You are there now';
+  else {
+    const d = rule - p.goalAge;
+    $('rAgeHow').textContent = `In ${fmtAge(rule - p.currentAge)} years, ` + (Math.abs(d) < 0.05 ? 'right at your goal' : d < 0 ? `${fmtAge(-d)} before your goal` : `${fmtAge(d)} after your goal`);
+  }
+  $('rSimLab').textContent = `Age with ${p.successTarget}% chance`;
+  $('rSim').textContent = r.simFiAge === null ? `Not by ${p.planAge}` : 'Age ' + r.simFiAge;
+  $('rChanceLab').textContent = `Chance at goal age ${p.goalAge}`;
+  $('rChance').textContent = pct(r.chanceAtGoal);
+
+  for (const b of document.querySelectorAll('[data-chart]')) b.setAttribute('aria-pressed', String(b.dataset.chart === state.chartAt));
+  const out = r.expected.ranOutAge;
+  $('rLasts').textContent = out === null ? `Lasts past ${p.planAge} at the expected return` : `Runs out at ${out} at the expected return`;
+  const lo = r.bands.map((b) => b.p10), hi = r.bands.map((b) => b.p90), mid = r.bands.map((b) => b.p50);
+  drawChart($('chart'), {
+    from: p.currentAge, to: p.planAge,
+    band: { start: p.currentAge, lo: lo, hi: hi },
+    lines: [{ start: p.currentAge, vals: mid, color: 'var(--sage)' }],
+    hline: { v: r.fiNumber }, vline: { age: r.chartAge, label: 'Retire at ' + r.chartAge }
+  });
+  $('chart').setAttribute('aria-label', `Portfolio by age, retiring at ${r.chartAge}. ` + (out === null ? `Money lasts past ${p.planAge} at the expected return.` : `Money runs out at ${out} at the expected return.`));
+
+  const sp = r.spending;
+  const parts = [
+    ['Living, rent included', sp.living, '#A9C9B5'],
+    [`Healthcare, ${TIER_NAME[p.healthTier].toLowerCase()} tier` + (p.people === 2 ? ', two people' : ''), sp.health, '#9DBCD6'],
+    ['Travel', sp.travel, '#EBC3A6'],
+    ['Other', sp.other, '#CFCBD8']
+  ].filter((x) => x[1] > 0);
+  $('rSpend').textContent = money(sp.total);
+  $('spendBar').innerHTML = parts.map((x) => `<div style="width:${(x[1] / sp.total * 100).toFixed(1)}%;background:${x[2]}"></div>`).join('');
+  $('spendBar').setAttribute('aria-label', parts.map((x) => `${x[0]} ${Math.round(x[1] / sp.total * 100)}%`).join(', '));
+  $('spendList').innerHTML = parts.map((x) => `<div class="row"><span style="color:var(--mute)"><span class="dot" style="background:${x[2]}"></span>${esc(x[0])}</span><span>${money(x[1])}</span></div>`).join('') +
+    (p.tax > 0 ? `<div class="row small"><span>Plus ${p.tax}% tax, so you withdraw</span><span>${money(sp.withdrawBeforeSS)}</span></div>` : '');
+
+  const tierUp = p.healthTier === 'high' ? 'mid' : p.healthTier === 'mid' ? 'high' : 'mid';
+  const variants = [
+    ['Return 1% higher', { returnPct: p.returnPct + 1 }],
+    ['Spend $5,000 less a year', { living: Math.max(0, p.living - 5000) }],
+    [`Healthcare at ${TIER_NAME[tierUp].toLowerCase()} tier`, { healthCost: p.healthTiers[tierUp] }],
+    ['Inflation where you live now 1% higher', { inflNow: p.inflNow + 1 }],
+    [`Withdrawal rate ${Math.round((p.wr + 0.5) * 10) / 10}%`, { wr: p.wr + 0.5 }]
+  ];
+  $('sens').innerHTML = variants.map(([label, change]) => {
+    const v = FIRE.ruleFiAge(Object.assign({}, p, change));
+    let txt, cls;
+    if (v === null && rule === null) { txt = 'Still not reached'; cls = ''; }
+    else if (v === null) { txt = 'Not reached'; cls = 'bad'; }
+    else if (rule === null) { txt = 'Reached at ' + fmtAge(v); cls = 'good'; }
+    else {
+      const d = v - rule;
+      if (Math.abs(d) < 0.05) { txt = 'No change'; cls = ''; }
+      else if (d < 0) { txt = `${fmtAge(-d)} years sooner`; cls = 'good'; }
+      else { txt = `${fmtAge(d)} years later`; cls = 'bad'; }
+    }
+    return `<div class="row"><span style="color:var(--mute)">${esc(label)}</span><span class="${cls}">${txt}</span></div>`;
+  }).join('');
+}
+
+/* ---------- compare ---------- */
+const STYLES = [{ color: 'var(--sage)', dash: '', css: 'solid', ink: 'var(--sageInk)' }, { color: 'var(--sky)', dash: '7 4', css: 'dashed', ink: 'var(--skyInk)' }, { color: 'var(--peach)', dash: '2 5', css: 'dotted', ink: 'var(--peachInk)' }];
+function renderCompare() {
+  state.compare = state.compare.filter((id) => state.scenarios.some((s) => s.id === id)).slice(0, 3);
+  $('picks').innerHTML = state.scenarios.map((s) => {
+    const on = state.compare.includes(s.id);
+    return `<label class="check"><input type="checkbox" data-pick="${esc(s.id)}"${on ? ' checked' : ''}${!on && state.compare.length >= 3 ? ' disabled' : ''}>${esc(s.name || 'Untitled')}</label>`;
+  }).join('');
+  const list = state.compare.map((id) => state.scenarios.find((s) => s.id === id));
+  if (!list.length) { $('cmpTable').innerHTML = ''; drawChart($('cmpChart'), { from: 30, to: 90, lines: [] }); $('cmpLegend').innerHTML = ''; return; }
+  const rows = list.map((s) => { const p = params(s); return { s: s, p: p, r: FIRE.summary(p, { bands: false, chartAt: 'fi' }) }; });
+  const from = Math.min(...rows.map((x) => x.p.currentAge)), to = Math.max(...rows.map((x) => x.p.planAge));
+  drawChart($('cmpChart'), { from: from, to: to, lines: rows.map((x, i) => ({ start: x.p.currentAge, vals: x.r.expected.balances.map((v) => Math.max(0, v)), color: STYLES[i].color, dash: STYLES[i].dash })) });
+  $('cmpLegend').innerHTML = rows.map((x, i) => `<span><i style="border-top:3px ${STYLES[i].css} ${STYLES[i].color}"></i>${esc(x.s.name || 'Untitled')}</span>`).join('');
+  const cityName = (p) => CITY[p.city] ? CITY[p.city].name.split(',')[0] : 'Own numbers';
+  const lines = [
+    ['City', (x) => esc(cityName(x.p))],
+    ['Lifestyle', (x) => LIFE_NAME[x.p.lifestyle]],
+    ['Healthcare', (x) => TIER_NAME[x.p.healthTier]],
+    ['Return', (x) => x.p.returnPct + '%'],
+    ['Spend a year', (x) => short(x.r.spending.total)],
+    ['FI number', (x) => short(x.r.fiNumber)],
+    ['Can retire at', (x) => x.r.ruleFiAge === null ? '–' : `<b>${fmtAge(x.r.ruleFiAge)}</b>`],
+    ['Simulation age', (x) => x.r.simFiAge === null ? '–' : x.r.simFiAge + ` <span class="small">(${x.p.successTarget}%)</span>`],
+    ['Chance at goal', (x) => pct(x.r.chanceAtGoal) + ` <span class="small">(${x.p.goalAge})</span>`],
+    ['Money lasts', (x) => x.r.expected.ranOutAge === null ? x.p.planAge + '+' : String(x.r.expected.ranOutAge)]
+  ];
+  const w = Math.floor(66 / rows.length);
+  $('cmpTable').innerHTML = `<thead><tr><th scope="col" style="width:34%"><br></th>${rows.map((x, i) => `<th scope="col" style="width:${w}%;color:${STYLES[i].ink}">${esc(x.s.name || 'Untitled')}</th>`).join('')}</tr></thead><tbody>` +
+    lines.map(([lab, f]) => `<tr><th scope="row">${lab}</th>${rows.map((x) => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+}
+$('picks').addEventListener('change', (e) => {
+  const id = e.target.dataset.pick; if (!id) return;
+  if (e.target.checked) { if (state.compare.length < 3) state.compare.push(id); }
+  else state.compare = state.compare.filter((x) => x !== id);
+  save(); renderCompare();
+});
+
+/* ---------- views ---------- */
+let view = 'plan';
+function show(v) {
+  if (!['plan', 'results', 'compare'].includes(v)) v = 'plan';
+  view = v;
+  for (const s of document.querySelectorAll('section[data-view]')) s.classList.toggle('on', s.dataset.view === v);
+  for (const a of document.querySelectorAll('[data-nav]')) { if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  $('title').textContent = { plan: 'Plan', results: 'Results', compare: 'Compare' }[v];
+  if (v === 'compare') renderCompare();
+  for (const id of ['chart', 'cmpChart']) drawChart($(id));
+}
+window.addEventListener('hashchange', () => { show(location.hash.slice(1)); window.scrollTo(0, 0); });
+
+let timer = 0;
+function schedule() { clearTimeout(timer); timer = setTimeout(run, 120); }
+function run() {
+  const p = params(cur());
+  renderResults(p, FIRE.summary(p, { chartAt: state.chartAt }));
+  if (view === 'compare') renderCompare();
+  save();
+}
+
+fillForm();
+show(location.hash.slice(1));
+run();
+}

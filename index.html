@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIRE calculator</title>
+<meta name="description" content="A free FIRE (financial independence, retire early) calculator. People enter savings, investment return, inflation, a retirement city and a healthcare cost tier, then see their FI number, the age they can retire, a market simulation of how long the money lasts, and side-by-side scenario comparisons. Soft sage, sky and peach colors on a light background, built for phones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F7F3,#141816);--card:light-dark(#FFFFFF,#1D2320);--ink:light-dark(#2E3833,#E5EAE7);--mute:light-dark(#5F6B65,#A3AEA8);
+--line:light-dark(#E6E9E2,#2C3430);--field:light-dark(#FAFBF8,#171C19);--fline:light-dark(#DDE2DA,#36403B);
+--sage:#6E9C82;--sageInk:light-dark(#3F6B52,#9CC9AF);--sageBg:light-dark(#E3EEE7,#22352A);--sageLine:light-dark(#BFD6C7,#3C5A48);
+--sky:#7FA6C6;--skyInk:light-dark(#3C6283,#A2C2DD);--skyBg:light-dark(#E2ECF4,#1F2D38);
+--peach:#D9A07C;--peachInk:light-dark(#8A4F2E,#E8B898);--peachBg:light-dark(#F8E9DE,#3A2A20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 104px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 0 12px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h1{margin:0;font-size:24px;font-weight:700;line-height:1.1}
+h2{margin:0;font-size:16px;font-weight:600}
+.small{font-size:13px;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--fline);background:var(--card);color:var(--mute);font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sageBg);border-color:var(--sageLine);color:var(--sageInk);font-weight:600}
+.chip.add{border-style:dashed;background:transparent}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit}
+.strip b{display:block;font-size:19px;line-height:1.2}
+.strip .fi b{color:var(--sageInk)}
+main section[data-view]{display:none;padding-top:16px}
+main section[data-view].on{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row label,.lab{font-size:15px;color:var(--mute)}
+.fld{display:flex;align-items:center;width:132px;flex:none;height:44px;border:1px solid var(--fline);border-radius:10px;background:var(--field);padding:0 10px}
+.fld:focus-within{border-color:var(--sky)}
+.fld span{font-size:14px;color:var(--mute)}
+.fld input{width:100%;border:0;background:transparent;font-size:16px;font-weight:500;text-align:right;padding:0 2px;outline:none}
+select{height:44px;border:1px solid var(--fline);border-radius:10px;background:var(--field);padding:0 10px;font-size:16px;max-width:60%}
+.hint{margin:0;padding:10px 12px;border-radius:10px;background:var(--skyBg);color:var(--skyInk);font-size:14px;line-height:1.45}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:12px;background:light-dark(#EFF1EC,#171C19)}
+.seg button{height:40px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--mute);font-size:15px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);border-color:var(--sageLine);color:var(--sageInk);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--sage);height:32px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--sage);flex:none}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mute)}
+.btn{height:48px;border-radius:14px;border:0;background:var(--sage);color:#fff;font-size:16px;font-weight:600;cursor:pointer;padding:0 16px}
+.btn.ghost{background:var(--card);color:var(--sageInk);border:1px solid var(--fline)}
+.btn.warn{background:var(--card);color:var(--peachInk);border:1px solid var(--fline)}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font-size:24px;line-height:1.2}
+.kpi.main{background:var(--sageBg);border-color:var(--sageLine)}
+.kpi.main b,.kpi.main .small{color:var(--sageInk)}
+svg.chart{width:100%;height:220px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;vertical-align:middle;margin-right:6px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.good{color:var(--sageInk);font-weight:600}.bad{color:var(--peachInk);font-weight:600}
+details{font-size:15px;color:var(--mute)}details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+details li{margin:6px 0}details a{color:var(--ink);text-underline-offset:2px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+th[scope=row]{text-align:left;font-weight:500;color:var(--mute)}
+.scroll{overflow-x:auto}
+.picks{display:flex;flex-wrap:wrap;gap:8px 16px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav a{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:500}
+nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
+.foot{font-size:13px;line-height:1.5;color:var(--mute);text-align:center;margin:4px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top"><h1 id="title">Plan</h1><span class="small">Today's dollars</span></div>
+  <div class="chips" id="chips" role="group" aria-label="Scenarios"></div>
+  <a class="strip" href="#results" aria-label="Open results">
+    <span><span class="small">FI number</span><b id="sFin">–</b></span>
+    <span class="fi"><span class="small">Can retire at</span><b id="sAge">–</b></span>
+    <span><span class="small">Chance at goal</span><b id="sChance">–</b></span>
+  </a>
+</header>
+
+<main>
+<section data-view="plan" id="plan">
+  <div class="card">
+    <div class="row"><label for="name">Scenario name</label><div class="fld" style="width:170px"><input id="name" type="text" data-k="name" style="text-align:left"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>About you</h2>
+    <div class="row"><label for="currentAge">Current age</label><div class="fld"><input id="currentAge" type="number" inputmode="numeric" data-k="currentAge"></div></div>
+    <div class="row"><label for="goalAge">Goal: retire by age</label><div class="fld"><input id="goalAge" type="number" inputmode="numeric" data-k="goalAge"></div></div>
+    <div class="row"><label for="planAge">Plan money to age</label><div class="fld"><input id="planAge" type="number" inputmode="numeric" data-k="planAge"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Your money today</h2>
+    <div class="row"><label for="savings">Invested savings</label><div class="fld"><span>$</span><input id="savings" type="number" inputmode="numeric" data-k="savings"></div></div>
+    <div class="row"><label for="annualSavings">Saved per year</label><div class="fld"><span>$</span><input id="annualSavings" type="number" inputmode="numeric" data-k="annualSavings"></div></div>
+    <div class="row"><label for="savingsGrowth">Savings grow per year, above inflation</label><div class="fld"><input id="savingsGrowth" type="number" inputmode="decimal" step="0.5" data-k="savingsGrowth"><span>%</span></div></div>
+    <div class="row"><label for="homeEquity">Home equity</label><div class="fld"><span>$</span><input id="homeEquity" type="number" inputmode="numeric" data-k="homeEquity"></div></div>
+    <label class="check"><input id="sellHome" type="checkbox" data-k="sellHome">Sell the home when I retire and invest the money</label>
+    <div class="row"><label for="sellCostPct">Selling costs</label><div class="fld"><input id="sellCostPct" type="number" inputmode="decimal" data-k="sellCostPct"><span>%</span></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Markets</h2>
+    <div class="row"><label for="returnPct">Expected investment return</label><b id="returnOut">7%</b></div>
+    <input id="returnPct" type="range" min="2" max="12" step="0.5" data-k="returnPct" aria-describedby="returnHelp">
+    <div class="row small" id="returnHelp"><span>2% careful</span><span>Before inflation and fees</span><span>12% hopeful</span></div>
+    <div class="row"><label for="feePct">Investment fees</label><div class="fld"><input id="feePct" type="number" inputmode="decimal" step="0.05" data-k="feePct"><span>%</span></div></div>
+    <div class="row"><label for="inflNow">Inflation where you live now</label><div class="fld"><input id="inflNow" type="number" inputmode="decimal" step="0.1" data-k="inflNow"><span>%</span></div></div>
+    <div class="row"><label for="wr">Withdrawal rate (fixed rule)</label><div class="fld"><input id="wr" type="number" inputmode="decimal" step="0.1" data-k="wr"><span>%</span></div></div>
+    <div class="row"><label for="volPct">Market swings (yearly ups and downs)</label><div class="fld"><input id="volPct" type="number" inputmode="decimal" data-k="volPct"><span>%</span></div></div>
+    <div class="row"><label for="successTarget">Chance of success you want</label><select id="successTarget" data-k="successTarget"><option value="75">75%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option></select></div>
+  </div>
+
+  <div class="card">
+    <h2>Where you retire</h2>
+    <div class="row"><label for="city">City</label><select id="city" data-k="city"></select></div>
+    <p class="hint">Picking a city fills in local inflation, living spend and healthcare costs from public sources, scaled by the lifestyle you pick. Change any of them.</p>
+    <p class="small" id="citySrc" style="margin:0"></p>
+    <div class="row"><span class="lab" id="peopleLab">People in your household</span></div>
+    <div class="seg" role="group" aria-labelledby="peopleLab"><button type="button" data-seg="people" data-v="1">Just me</button><button type="button" data-seg="people" data-v="2">Two people</button></div>
+    <div class="row"><span class="lab" id="lifeLab">Your lifestyle there</span></div>
+    <div class="seg" role="group" aria-labelledby="lifeLab"><button type="button" data-seg="lifestyle" data-v="local">Local</button><button type="button" data-seg="lifestyle" data-v="expat">Comfortable</button><button type="button" data-seg="lifestyle" data-v="premium">Premium</button></div>
+    <p class="small" style="margin:0">Local is the typical budget of someone living there (1×). Comfortable is for an expat, and adds 40% for a nicer flat in a popular area, eating out and imported goods (1.4×). Premium doubles it for a large central flat and frequent dining out (2×).</p>
+    <div class="row"><label for="inflCity">Local inflation in that city</label><div class="fld"><input id="inflCity" type="number" inputmode="decimal" step="0.1" data-k="inflCity"><span>%</span></div></div>
+    <div class="row"><label for="living">Living spend per year, rent included</label><div class="fld"><span>$</span><input id="living" type="number" inputmode="numeric" data-k="living"></div></div>
+    <div class="row"><span class="lab" id="tierLab">Healthcare cost tier, by local standard</span></div>
+    <div class="seg" role="group" aria-labelledby="tierLab"><button type="button" data-seg="healthTier" data-v="low">Low</button><button type="button" data-seg="healthTier" data-v="mid">Mid</button><button type="button" data-seg="healthTier" data-v="high">High</button></div>
+    <p class="small" style="margin:0">Low is public or basic local cover, mid is good private local insurance, high is a premium international plan. These are premiums only, so add room for co-pays.</p>
+    <div class="row"><label for="healthCost">Healthcare per person per year</label><div class="fld"><span>$</span><input id="healthCost" type="number" inputmode="numeric" data-k="healthCost"></div></div>
+    <div class="row"><label for="travel">Travel budget per year</label><div class="fld"><span>$</span><input id="travel" type="number" inputmode="numeric" data-k="travel"></div></div>
+    <div class="row"><label for="other">Other spending per year</label><div class="fld"><span>$</span><input id="other" type="number" inputmode="numeric" data-k="other"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Taxes and later income</h2>
+    <div class="row"><label for="tax">Tax on money you withdraw</label><div class="fld"><input id="tax" type="number" inputmode="decimal" data-k="tax"><span>%</span></div></div>
+    <div class="row"><label for="ssAmount">Social Security or pension per year</label><div class="fld"><span>$</span><input id="ssAmount" type="number" inputmode="numeric" data-k="ssAmount"></div></div>
+    <div class="row"><label for="ssAge">Starting at age</label><div class="fld"><input id="ssAge" type="number" inputmode="numeric" data-k="ssAge"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>One-off costs</h2>
+    <div class="row"><label for="movingCost">Moving cost when you retire</label><div class="fld"><span>$</span><input id="movingCost" type="number" inputmode="numeric" data-k="movingCost"></div></div>
+    <div class="row"><label for="oneOffAmount">Another one-off cost</label><div class="fld"><span>$</span><input id="oneOffAmount" type="number" inputmode="numeric" data-k="oneOffAmount"></div></div>
+    <div class="row"><label for="oneOffAge">At age (0 for none)</label><div class="fld"><input id="oneOffAge" type="number" inputmode="numeric" data-k="oneOffAge"></div></div>
+  </div>
+
+  <div class="btns">
+    <button type="button" class="btn" id="saveNew">Save as new scenario</button>
+    <button type="button" class="btn ghost" id="resetOne">Reset this scenario</button>
+    <button type="button" class="btn warn" id="delOne">Delete this scenario</button>
+  </div>
+  <p class="foot" id="delNote" aria-live="polite"></p>
+</section>
+
+<section data-view="results" id="results">
+  <div class="kpis">
+    <div class="kpi"><span class="small">FI number</span><b id="rFin">–</b><span class="small" id="rFinHow"></span></div>
+    <div class="kpi main"><span class="small">Can retire at (fixed rule)</span><b id="rAge">–</b><span class="small" id="rAgeHow"></span></div>
+    <div class="kpi"><span class="small" id="rSimLab">Age with 90% chance</span><b id="rSim">–</b><span class="small">Market simulation</span></div>
+    <div class="kpi"><span class="small" id="rChanceLab">Chance at your goal age</span><b id="rChance">–</b><span class="small">Money lasts to your plan age</span></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2>Portfolio by age</h2><span class="small" id="rLasts"></span></div>
+    <div class="seg" role="group" aria-label="Retirement age shown in the chart"><button type="button" data-chart="goal">Retire at goal age</button><button type="button" data-chart="fi">Retire at FI age</button></div>
+    <svg class="chart" id="chart" role="img" aria-label="Portfolio by age"></svg>
+    <div class="legend"><span><i style="height:10px;background:var(--sageBg);border:1px solid var(--sageLine)"></i>Middle 80% of market outcomes</span><span><i style="border-top:3px solid var(--sage)"></i>Typical outcome</span><span><i style="border-top:2px dashed var(--peach)"></i>FI number</span></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2>Yearly spend in retirement</h2><b id="rSpend"></b></div>
+    <div class="bar" id="spendBar" role="img"></div>
+    <div id="spendList" style="display:flex;flex-direction:column;gap:6px;font-size:15px"></div>
+  </div>
+
+  <div class="card">
+    <h2>What moves your FI age most</h2>
+    <div id="sens" style="display:flex;flex-direction:column;gap:8px;font-size:15px"></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>How the math works</summary>
+      <ul>
+        <li>Everything is in today's dollars. Returns are turned into real returns by taking off fees and inflation.</li>
+        <li>Before you retire, savings grow at your return minus fees and the inflation where you live now. After you retire, they grow at your return minus fees and the city's local inflation.</li>
+        <li>FI number = your yearly spend, grossed up for tax, divided by your withdrawal rate. Social Security is left out of this number to be safe.</li>
+        <li>Can retire at (fixed rule) is the age when your savings, plus home sale money and minus moving cost, first reach the FI number.</li>
+        <li>The market simulation runs 1,000 possible markets with random yearly ups and downs. A plan succeeds if the money lasts to your plan age, counting Social Security from its start age and all one-off costs.</li>
+        <li>Exchange rates are not modeled yet. Spending abroad is assumed to rise with the city's local inflation.</li>
+      </ul>
+    </details>
+  </div>
+  <div class="card">
+    <details>
+      <summary>Sources</summary>
+      <ul>
+        <li>Living spend: <a href="https://livingcost.org/" target="_blank" rel="noopener">livingcost.org</a>, cost for one person with rent, monthly figure times 12. All 26 city pages say updated June 21, 2026, read December 11, 2026. Crowd-sourced, and it shows a typical local budget. Two people use 1.6 times this.</li>
+        <li>Lifestyle levels: there is no single public study of how much more retirees abroad spend, so these are judgment calls. Published retiree budgets from <a href="https://internationalliving.com/the-best-places-to-retire/embed" target="_blank" rel="noopener">International Living's 2027 index</a> and <a href="https://www.boldin.com/retirement/best-places-to-retire-in-the-world/" target="_blank" rel="noopener">Boldin (June 2026)</a> run from about 1× to 2× the local figure for a comfortable life, and 2.5× or more for a lavish one. 1.4× sits in the middle of the comfortable range.</li>
+        <li>Local inflation: <a href="https://www.imf.org/-/media/files/publications/weo/2026/october/english/tablea.pdf" target="_blank" rel="noopener">IMF World Economic Outlook, October 2026</a>, consumer prices projection for 2031. Past inflation in some countries, such as Colombia, Mexico and Vietnam, ran higher than this.</li>
+        <li>US healthcare low and mid: <a href="https://www.kff.org/affordable-care-act/state-indicator/average-marketplace-premiums-by-metal-tier/" target="_blank" rel="noopener">KFF</a>, 2026 lowest-cost bronze and benchmark silver for a 40-year-old, state averages for Texas and California, before subsidies. Premiums rise with age.</li>
+        <li>High tier for Tokyo, Shanghai, Singapore and the US: <a href="https://www.pacificprime.com/cost-of-health-insurance-2026" target="_blank" rel="noopener">Pacific Prime</a>, average individual international plan premium, 2025 data.</li>
+        <li>Spain low tier: <a href="https://www.sanidad.gob.es/servCiudadanos/internacional/convenioEspecial.htm" target="_blank" rel="noopener">Ministry of Health special health-care agreement</a>, €60 a month under 65 and €157 from 65, after a year of residence.</li>
+        <li>Taiwan low tier: <a href="https://www.nhi.gov.tw/en/np-201-2.html" target="_blank" rel="noopener">National Health Insurance</a>, Category 6 premium of NT$826 a month.</li>
+        <li>South Korea low tier: NHIS minimum for foreign regional members, ₩158,630 a month in 2026, as reported by <a href="https://www.banksalad.com/articles/%EB%B3%B4%ED%97%98-%EC%99%B8%EA%B5%AD%EC%9D%B8%EB%B3%B4%ED%97%98-%EC%99%B8%EA%B5%AD%EC%9D%B8%EA%B1%B4%EA%B0%95%EB%B3%B4%ED%97%98" target="_blank" rel="noopener">Banksalad</a>.</li>
+        <li>Every other healthcare figure is an estimate. Currency was converted at early December 2026 rates (€1 = $1.0865, Banque de France).</li>
+      </ul>
+    </details>
+  </div>
+  <p class="foot">Estimates for learning and planning, not financial advice.</p>
+</section>
+
+<section data-view="compare" id="compare">
+  <div class="card">
+    <h2>Pick up to three scenarios</h2>
+    <div class="picks" id="picks"></div>
+  </div>
+  <div class="card">
+    <h2>Portfolio by age</h2>
+    <p class="small" style="margin:0">Each line is the typical outcome, retiring at that scenario's FI age.</p>
+    <svg class="chart" id="cmpChart" role="img" aria-label="Portfolio by age for each scenario"></svg>
+    <div class="legend" id="cmpLegend"></div>
+  </div>
+  <div class="card scroll"><table id="cmpTable"></table></div>
+  <p class="foot">Scenarios are saved only in this browser.</p>
+</section>
+</main>
+</div>
+
+<nav aria-label="Screens"><div>
+  <a href="#plan" data-nav="plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg>Plan</a>
+  <a href="#results" data-nav="results"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg>Results</a>
+  <a href="#compare" data-nav="compare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Compare</a>
+</div></nav>
+
+<script src="cities.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
