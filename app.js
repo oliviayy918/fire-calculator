@@ -117,6 +117,11 @@ function newScenario() {
   fillForm(); schedule();
 }
 
+$('simInfoBtn').addEventListener('click', () => {
+  const open = $('simInfoBtn').getAttribute('aria-expanded') !== 'true';
+  $('simInfoBtn').setAttribute('aria-expanded', String(open));
+  $('simInfo').hidden = !open;
+});
 $('chips').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.add) { newScenario(); return; }
@@ -265,12 +270,18 @@ function renderResults(p, r) {
 
   $('rSimLab').textContent = 'Safe retirement age';
   $('rSim').textContent = sim === null ? `Not by ${p.planAge}` : 'Age ' + sim;
-  $('rSimHow').textContent = sim === null ? `No age lasts to ${p.planAge} yr old in ${p.successTarget} of 100 market simulations` : `Money lasts to ${p.planAge} yr old in ${p.successTarget} of 100 market simulations`;
+  $('rSimHow').textContent = sim === null ? `No age lasts to ${p.planAge} yr old in ${p.successTarget} of 100 simulations` : `Money lasts to ${p.planAge} yr old in ${p.successTarget} of 100 simulations`;
 
   $('rAge').textContent = rule === null ? `Not by ${p.planAge}` : 'Age ' + fmtAge(rule);
   if (rule === null) $('rAgeHow').textContent = 'Try saving more or spending less';
   else $('rAgeHow').textContent = `If every year is average. ${r.chanceAtRule * 100 < p.successTarget ? 'Only ' : ''}${pct(r.chanceAtRule)} chance`;
 
+  const fee = p.feePct ? ` minus ${p.feePct}% fees` : '';
+  $('simInfo').innerHTML =
+    `<p><b>How the safe age is worked out</b></p>` +
+    `<p>The calculator runs 1,000 simulations of the future. In each one, the market earns ${p.returnPct}% a year on average${fee}, but every year is random: about two years in three land within ${p.volPct} points of the average, and some years are big losses.</p>` +
+    `<p>For each possible retirement age, it stops your saving at that age, then takes out ${money(r.spending.withdrawBeforeSS)} a year (your spending plus tax, rising with ${esc(CITY[p.city] ? CITY[p.city].name.split(',')[0] : 'local')} inflation), plus any one-off costs, and adds Social Security when it starts. A simulation counts as a success if money is still left at ${p.planAge}.</p>` +
+    `<p>The safe retirement age is the first age where at least ${p.successTarget} of 100 simulations succeed. You can change the ${p.successTarget} on the Plan page, under Chance of success you want.</p>`;
   $('rChanceLab').textContent = `If you retire at ${p.goalAge}`;
   $('rChance').textContent = pct(r.chanceAtGoal);
   $('rChanceHow').textContent = `Chance your money lasts to ${p.planAge}`;

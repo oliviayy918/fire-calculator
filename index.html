@@ -57,6 +57,12 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--sage);flex:none}
 .kpi{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 .kpi b{font-size:clamp(18px,5.4vw,24px);line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kpi.main{background:var(--sageBg);border-color:var(--sageLine)}
+.kpi{position:relative}.kpi .lab{padding-right:30px}
+.info{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:flex-start;justify-content:flex-end}
+.info span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin:6px 6px 0 0;border-radius:50%;border:1.5px solid var(--sageInk);color:var(--sageInk);font:italic 700 13px/1 Georgia,serif}
+.info[aria-expanded=true] span{background:var(--sageInk);color:var(--card)}
+.kpiInfo{grid-column:1/-1;background:var(--card);border:1px solid var(--sageLine);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.5}
+.kpiInfo p{margin:0 0 8px}.kpiInfo p:last-child{margin:0}
 .kpi.main b,.kpi.main .small{color:var(--sageInk)}
 svg.chart{width:100%;height:220px;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
@@ -172,7 +178,8 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
 <section data-view="results" id="results">
   <div class="kpis">
     <div class="kpi"><span class="small">Savings goal</span><b id="rFin">–</b><span class="small" id="rFinHow"></span></div>
-    <div class="kpi main"><span class="small" id="rSimLab">Safe retirement age</span><b id="rSim">–</b><span class="small" id="rSimHow"></span></div>
+    <div class="kpi main"><span class="small lab" id="rSimLab">Safe retirement age</span><button type="button" class="info" id="simInfoBtn" aria-expanded="false" aria-controls="simInfo" aria-label="How the safe retirement age is calculated"><span aria-hidden="true">i</span></button><b id="rSim">–</b><span class="small" id="rSimHow"></span></div>
+    <div class="kpiInfo" id="simInfo" hidden></div>
     <div class="kpi"><span class="small">Earliest age, best case</span><b id="rAge">–</b><span class="small" id="rAgeHow"></span></div>
     <div class="kpi"><span class="small" id="rChanceLab">If you retire at your goal</span><b id="rChance">–</b><span class="small" id="rChanceHow">Chance your money lasts</span></div>
   </div>
@@ -204,8 +211,8 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
         <li>Before you retire, savings grow at your return minus fees and the inflation where you live now. After you retire, they grow at your return minus fees and the city's local inflation.</li>
         <li>Savings goal (often called the FI number) = your yearly spend, grossed up for tax, divided by your withdrawal rate. Social Security is left out of this number to be safe.</li>
         <li>Earliest age, best case, is the age when your savings, plus home sale money and minus moving cost, first reach the savings goal if markets earn exactly the average return every year. Real markets have bad years, so the chance shown under it is often well below your target.</li>
-        <li>Safe retirement age is the earliest whole age at which your money lasts to your plan age in at least 90 of 100 market simulations (or the chance you pick on the Plan page). Use this one to plan.</li>
-        <li>The "If you retire at" box shows the chance your money lasts to your plan age if you stop working at your goal age. For example, 77% means it lasts in 77 of 100 market simulations.</li>
+        <li>Safe retirement age is the earliest whole age at which your money lasts to your plan age in at least 90 of 100 simulations (or the chance you pick on the Plan page). Use this one to plan.</li>
+        <li>The "If you retire at" box shows the chance your money lasts to your plan age if you stop working at your goal age. For example, 77% means it lasts in 77 of 100 simulations.</li>
         <li>The market simulation runs 1,000 possible markets with random yearly ups and downs. A plan succeeds if the money lasts to your plan age, counting Social Security from its start age and all one-off costs.</li>
         <li>Exchange rates are not modeled yet. Spending abroad is assumed to rise with the city's local inflation.</li>
       </ul>
@@ -253,8 +260,8 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
   <a href="#compare" data-nav="compare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Compare</a>
 </div></nav>
 
-<script src="cities.js?v=8"></script>
-<script src="engine.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="cities.js?v=9"></script>
+<script src="engine.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
