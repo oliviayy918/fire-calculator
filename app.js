@@ -11,7 +11,7 @@ const cityLiving = (s, c) => Math.round(c.living * (s.people === 2 ? 1.6 : 1) * 
 const NUM_KEYS = ['currentAge', 'goalAge', 'planAge', 'savings', 'annualSavings', 'savingsGrowth', 'homeEquity', 'sellCostPct', 'returnPct', 'feePct', 'volPct', 'inflNow', 'inflCity', 'wr', 'tax', 'living', 'healthCost', 'travel', 'other', 'ssAmount', 'ssAge', 'movingCost', 'oneOffAmount', 'oneOffAge', 'successTarget'];
 
 const BASE = {
-  name: 'Base', currentAge: 35, goalAge: 50, planAge: 90, savings: 250000, annualSavings: 40000, savingsGrowth: 0,
+  name: 'My plan', currentAge: 35, goalAge: 50, planAge: 90, savings: 250000, annualSavings: 40000, savingsGrowth: 0,
   homeEquity: 0, sellHome: false, sellCostPct: 6, returnPct: 7, feePct: 0.2, volPct: 15, inflNow: 3, wr: 3.5,
   successTarget: 90, tax: 10, city: 'lisbon', people: 1, lifestyle: 'expat', inflCity: 1.9, living: 33000, healthTier: 'mid',
   healthTiers: { low: 800, mid: 2000, high: 5500 }, healthCost: 2000, travel: 8000, other: 0,
@@ -33,18 +33,29 @@ function preset(id, name, city, tier, extra, lifestyle) {
   return Object.assign(s, extra);
 }
 function defaults() {
-  return [
-    preset('s1', 'Base', 'lisbon', 'mid', {}),
-    preset('s2', 'Lean', 'chiangmai', 'low', { travel: 6000 }, 'local'),
-    preset('s3', 'Comfort', 'valencia', 'high', { travel: 12000, returnPct: 6 }, 'premium')
-  ];
+  return [preset('s1', 'My plan', 'lisbon', 'mid', {})];
+}
+// Older versions started with three sample scenarios. Rename "Base" and drop the
+// two samples only if they were never edited, so nobody loses their own numbers.
+const OLD_SAMPLES = { Lean: () => preset('s2', 'Lean', 'chiangmai', 'low', { travel: 6000 }, 'local'), Comfort: () => preset('s3', 'Comfort', 'valencia', 'high', { travel: 12000, returnPct: 6 }, 'premium') };
+function sameAs(a, b) { return Object.keys(b).every((k) => k === 'id' || JSON.stringify(a[k]) === JSON.stringify(b[k])); }
+function migrate(st) {
+  if (st.v >= 4) return st;
+  st.scenarios = st.scenarios.filter((s) => !(OLD_SAMPLES[s.name] && sameAs(s, OLD_SAMPLES[s.name]())));
+  if (!st.scenarios.length) st.scenarios = defaults();
+  for (const s of st.scenarios) if (s.name === 'Base') s.name = 'My plan';
+  st.compare = (st.compare || []).filter((id) => st.scenarios.some((s) => s.id === id));
+  if (!st.scenarios.some((s) => s.id === st.active)) st.active = st.scenarios[0].id;
+  st.v = 4;
+  return st;
 }
 
 let state;
 try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
 if (!state || !Array.isArray(state.scenarios) || !state.scenarios.length) {
-  state = { scenarios: defaults(), active: 's1', compare: ['s1', 's2', 's3'], chartAt: 'goal' };
+  state = { v: 4, scenarios: defaults(), active: 's1', compare: ['s1'], chartAt: 'goal' };
 }
+state = migrate(state);
 state.scenarios = state.scenarios.map((s) => Object.assign({}, BASE, s, { healthTiers: Object.assign({}, BASE.healthTiers, s.healthTiers) }));
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage may be off */ } }
 const cur = () => state.scenarios.find((s) => s.id === state.active) || state.scenarios[0];
@@ -104,18 +115,20 @@ function renderCitySrc(s) {
 }
 
 function renderChips() {
-  $('chips').innerHTML = state.scenarios.map((s) => `<button type="button" class="chip" data-id="${esc(s.id)}" aria-pressed="${s.id === state.active}">${esc(s.name || 'Untitled')}</button>`).join('') +
-    '<button type="button" class="chip add" data-add="1">+ New</button>';
+  $('chips').innerHTML = state.scenarios.map((s) => `<button type="button" class="chip" data-id="${esc(s.id)}" aria-pressed="${s.id === state.active}">${esc(s.name || 'Unnamed plan')}</button>`).join('') +
+    '<button type="button" class="chip add" data-add="1">+ New plan</button>';
 }
 
 function newScenario() {
-  const s = Object.assign({}, cur(), { id: 's' + Date.now().toString(36), name: 'Scenario ' + (state.scenarios.length + 1) });
+  const s = Object.assign({}, cur(), { id: 's' + Date.now().toString(36), name: 'Plan ' + (state.scenarios.length + 1) });
   s.healthTiers = Object.assign({}, s.healthTiers);
   state.scenarios.push(s);
   state.active = s.id;
   if (state.compare.length < 3) state.compare.push(s.id);
   fillForm(); schedule();
 }
+function editName() { const el = $('name'); el.focus(); el.select(); }
+$('rename').addEventListener('click', editName);
 
 document.querySelectorAll('.info[data-info]').forEach((btn) => btn.addEventListener('click', () => {
   const open = btn.getAttribute('aria-expanded') !== 'true';
@@ -192,13 +205,13 @@ $('resetOne').addEventListener('click', () => {
 let delArmed = 0;
 $('delOne').addEventListener('click', () => {
   const note = $('delNote');
-  if (state.scenarios.length < 2) { note.textContent = 'Keep at least one scenario.'; return; }
-  if (Date.now() - delArmed > 4000) { delArmed = Date.now(); $('delOne').textContent = 'Tap again to delete'; setTimeout(() => { $('delOne').textContent = 'Delete this scenario'; }, 4000); return; }
+  if (state.scenarios.length < 2) { note.textContent = 'Keep at least one plan.'; return; }
+  if (Date.now() - delArmed > 4000) { delArmed = Date.now(); $('delOne').textContent = 'Tap again to delete'; setTimeout(() => { $('delOne').textContent = 'Delete this plan'; }, 4000); return; }
   const id = state.active;
   state.scenarios = state.scenarios.filter((s) => s.id !== id);
   state.compare = state.compare.filter((x) => x !== id);
   state.active = state.scenarios[0].id;
-  delArmed = 0; $('delOne').textContent = 'Delete this scenario'; note.textContent = 'Scenario deleted.';
+  delArmed = 0; $('delOne').textContent = 'Delete this plan'; note.textContent = 'Plan deleted.';
   fillForm(); schedule();
 });
 
@@ -353,16 +366,20 @@ function renderResults(p, r) {
 const STYLES = [{ color: 'var(--sage)', dash: '', css: 'solid', ink: 'var(--sageInk)' }, { color: 'var(--sky)', dash: '7 4', css: 'dashed', ink: 'var(--skyInk)' }, { color: 'var(--peach)', dash: '2 5', css: 'dotted', ink: 'var(--peachInk)' }];
 function renderCompare() {
   state.compare = state.compare.filter((id) => state.scenarios.some((s) => s.id === id)).slice(0, 3);
+  const one = state.scenarios.length < 2;
+  $('cmpEmpty').hidden = !one;
+  for (const id of ['cmpPickCard', 'cmpChartCard', 'cmpTableCard']) $(id).hidden = one;
+  if (one) return;
   $('picks').innerHTML = state.scenarios.map((s) => {
     const on = state.compare.includes(s.id);
-    return `<label class="check"><input type="checkbox" data-pick="${esc(s.id)}"${on ? ' checked' : ''}${!on && state.compare.length >= 3 ? ' disabled' : ''}>${esc(s.name || 'Untitled')}</label>`;
+    return `<label class="check"><input type="checkbox" data-pick="${esc(s.id)}"${on ? ' checked' : ''}${!on && state.compare.length >= 3 ? ' disabled' : ''}>${esc(s.name || 'Unnamed plan')}</label>`;
   }).join('');
   const list = state.compare.map((id) => state.scenarios.find((s) => s.id === id));
   if (!list.length) { $('cmpTable').innerHTML = ''; drawChart($('cmpChart'), { from: 30, to: 90, lines: [] }); $('cmpLegend').innerHTML = ''; return; }
   const rows = list.map((s) => { const p = params(s); return { s: s, p: p, r: FIRE.summary(p, { bands: false, chartAt: 'fi' }) }; });
   const from = Math.min(...rows.map((x) => x.p.currentAge)), to = Math.max(...rows.map((x) => x.p.planAge));
   drawChart($('cmpChart'), { from: from, to: to, lines: rows.map((x, i) => ({ start: x.p.currentAge, vals: x.r.expected.balances.map((v) => Math.max(0, v)), color: STYLES[i].color, dash: STYLES[i].dash })) });
-  $('cmpLegend').innerHTML = rows.map((x, i) => `<span><i style="border-top:3px ${STYLES[i].css} ${STYLES[i].color}"></i>${esc(x.s.name || 'Untitled')}</span>`).join('');
+  $('cmpLegend').innerHTML = rows.map((x, i) => `<span><i style="border-top:3px ${STYLES[i].css} ${STYLES[i].color}"></i>${esc(x.s.name || 'Unnamed plan')}</span>`).join('');
   const cityName = (p) => CITY[p.city] ? CITY[p.city].name.split(',')[0] : 'Own numbers';
   const lines = [
     ['City', (x) => esc(cityName(x.p))],
@@ -377,9 +394,14 @@ function renderCompare() {
     ['Money lasts to', (x) => x.r.expected.ranOutAge === null ? `Past age ${x.p.planAge}` : `Age ${x.r.expected.ranOutAge}`]
   ];
   const w = Math.floor(66 / rows.length);
-  $('cmpTable').innerHTML = `<thead><tr><th scope="col" style="width:34%"><br></th>${rows.map((x, i) => `<th scope="col" style="width:${w}%;color:${STYLES[i].ink}">${esc(x.s.name || 'Untitled')}</th>`).join('')}</tr></thead><tbody>` +
+  $('cmpTable').innerHTML = `<thead><tr><th scope="col" style="width:34%"><br></th>${rows.map((x, i) => `<th scope="col" style="width:${w}%;color:${STYLES[i].ink}">${esc(x.s.name || 'Unnamed plan')}</th>`).join('')}</tr></thead><tbody>` +
     lines.map(([lab, f]) => `<tr><th scope="row">${lab}</th>${rows.map((x) => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
 }
+$('cmpAdd').addEventListener('click', () => {
+  newScenario();
+  location.hash = 'plan';
+  setTimeout(editName, 50);
+});
 $('picks').addEventListener('change', (e) => {
   const id = e.target.dataset.pick; if (!id) return;
   if (e.target.checked) { if (state.compare.length < 3) state.compare.push(id); }
@@ -394,7 +416,7 @@ function show(v) {
   view = v;
   for (const s of document.querySelectorAll('section[data-view]')) s.classList.toggle('on', s.dataset.view === v);
   for (const a of document.querySelectorAll('[data-nav]')) { if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
-  $('title').textContent = { plan: 'Plan', results: 'Results', compare: 'Compare' }[v];
+  $('title').textContent = { plan: 'Your Plan', results: 'Your Results', compare: 'Compare Plans' }[v];
   if (v === 'compare') renderCompare();
   for (const id of ['chart', 'cmpChart']) drawChart($(id));
 }
@@ -409,7 +431,49 @@ function run() {
   save();
 }
 
+/* ---------- first-visit tour ---------- */
+const TOUR_KEY = 'fire-calc-tour';
+const TOUR = [
+  { v: 'plan', t: '1. Your Plan', d: 'Enter your age, savings, what you save each year and where you want to retire. Every box starts with an example you can change.' },
+  { v: 'results', t: '2. Your Results', d: 'See your savings goal and the age you can safely retire. Tap the "i" on a box to see how it is worked out.' },
+  { v: 'compare', t: '3. Compare Plans', d: 'Copy your plan, change a few numbers and see up to three plans side by side. Your plans stay only in this browser.' }
+];
+let tourAt = 0, tourFrom = null;
+function tourShow(i) {
+  tourAt = i;
+  const st = TOUR[i];
+  location.hash = st.v;
+  $('tourStep').textContent = 'Step ' + (i + 1) + ' of 3';
+  $('tourTitle').textContent = st.t;
+  $('tourText').textContent = st.d;
+  document.querySelectorAll('#tour .dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  $('tourBack').hidden = i === 0;
+  $('tourNext').textContent = i === TOUR.length - 1 ? 'Start planning' : 'Next';
+  $('tourTitle').focus();
+}
+function tourOpen() { tourFrom = document.activeElement; $('tour').hidden = false; tourShow(0); }
+function tourClose() {
+  $('tour').hidden = true;
+  try { localStorage.setItem(TOUR_KEY, 'done'); } catch (e) { /* storage may be off */ }
+  location.hash = 'plan';
+  if (tourFrom && tourFrom.focus) tourFrom.focus();
+}
+$('tourOpen').addEventListener('click', tourOpen);
+$('tourSkip').addEventListener('click', tourClose);
+$('tourBack').addEventListener('click', () => tourShow(Math.max(0, tourAt - 1)));
+$('tourNext').addEventListener('click', () => { if (tourAt < TOUR.length - 1) tourShow(tourAt + 1); else tourClose(); });
+$('tour').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { tourClose(); return; }
+  if (e.key !== 'Tab') return;
+  const f = [...$('tour').querySelectorAll('button')].filter((b) => !b.hidden);
+  if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+});
+
 fillForm();
 show(location.hash.slice(1));
 run();
+let seen = null;
+try { seen = localStorage.getItem(TOUR_KEY); } catch (e) { seen = 'done'; }
+if (!seen) tourOpen();
 }

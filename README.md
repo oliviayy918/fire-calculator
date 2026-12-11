@@ -1,8 +1,8 @@
 # FIRE calculator
 
-A free FIRE (financial independence, retire early) calculator that runs entirely in your browser. Nothing you type leaves your device; scenarios are saved in your browser's local storage.
+A free FIRE (financial independence, retire early) calculator that runs entirely in your browser. Nothing you type leaves your device; your plans are saved in your browser's local storage.
 
-Play with savings, investment return, fees, inflation, a retirement city (26 presets or your own numbers), lifestyle level, healthcare tier, taxes, Social Security, home sale and one-off costs. See your savings goal, a safe retirement age from a 1,000-run market simulation, a best-case earliest age if every year earns the average return, your odds at your goal age, and up to three scenarios side by side.
+Play with savings, investment return, fees, inflation, a retirement city (26 presets or your own numbers), lifestyle level, healthcare tier, taxes, Social Security, home sale and one-off costs. See your savings goal, a safe retirement age from a 1,000-run market simulation, a best-case earliest age if every year earns the average return, your odds at your goal age, and up to three plans side by side. A short tour on the first visit explains the three tabs.
 
 ## Use it
 
