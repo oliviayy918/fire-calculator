@@ -81,7 +81,10 @@ th[scope=row]{text-align:left;font-weight:500;color:var(--mute)}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 nav a{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:500}
-nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
+nav a{position:relative;margin:6px 8px;height:50px;border-radius:14px}
+nav a[aria-current=page]{color:var(--sageInk);font-weight:700;background:var(--sageBg);box-shadow:inset 0 0 0 1.5px var(--sageLine)}
+nav a[aria-current=page]::before{content:'';position:absolute;top:-7px;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:var(--sage)}
+nav a[aria-current=page] svg{stroke-width:2.6}
 .sens{display:flex;flex-direction:column;gap:0;font-size:14px}.sens .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.sens .srow:last-child{border-bottom:0}.sens .slab{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sens .sval{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .foot{font-size:13px;line-height:1.5;color:var(--mute);text-align:center;margin:4px 0 0}
 </style>
@@ -262,8 +265,8 @@ nav a[aria-current=page]{color:var(--sageInk);font-weight:600}
   <a href="#compare" data-nav="compare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Compare</a>
 </div></nav>
 
-<script src="cities.js?v=11"></script>
-<script src="engine.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="cities.js?v=12"></script>
+<script src="engine.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
