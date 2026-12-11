@@ -257,7 +257,7 @@ function renderResults(p, r) {
   $('sFin').textContent = short(r.fiNumber);
   $('sAgeLab').textContent = `Safe age (${p.successTarget}%)`;
   $('sAge').textContent = sim === null ? 'Not yet' : String(sim);
-  $('sChanceLab').textContent = `Odds at ${p.goalAge}`;
+  $('sChanceLab').textContent = `Retire at ${p.goalAge}: money lasts`;
   $('sChance').textContent = pct(r.chanceAtGoal);
 
   $('rFin').textContent = money(r.fiNumber);
@@ -271,7 +271,7 @@ function renderResults(p, r) {
   if (rule === null) $('rAgeHow').textContent = 'Try saving more or spending less';
   else $('rAgeHow').textContent = `If every year is average. ${r.chanceAtRule * 100 < p.successTarget ? 'Only ' : ''}${pct(r.chanceAtRule)} chance`;
 
-  $('rChanceLab').textContent = `Odds if you retire at ${p.goalAge}`;
+  $('rChanceLab').textContent = `If you retire at ${p.goalAge}`;
   $('rChance').textContent = pct(r.chanceAtGoal);
   $('rChanceHow').textContent = `Chance your money lasts to ${p.planAge}`;
 
@@ -348,7 +348,7 @@ function renderCompare() {
     ['Savings goal', (x) => short(x.r.fiNumber)],
     ['Safe age', (x) => x.r.simFiAge === null ? '–' : `<b>${x.r.simFiAge}</b> <span class="small">(${x.p.successTarget}%)</span>`],
     ['Earliest age, best case', (x) => x.r.ruleFiAge === null ? '–' : fmtAge(x.r.ruleFiAge) + ` <span class="small">(${pct(x.r.chanceAtRule)})</span>`],
-    ['Odds at goal age', (x) => pct(x.r.chanceAtGoal) + ` <span class="small">(${x.p.goalAge})</span>`],
+    ['Chance money lasts if you retire at goal age', (x) => pct(x.r.chanceAtGoal) + ` <span class="small">(${x.p.goalAge})</span>`],
     ['Money lasts', (x) => x.r.expected.ranOutAge === null ? x.p.planAge + '+' : String(x.r.expected.ranOutAge)]
   ];
   const w = Math.floor(66 / rows.length);
