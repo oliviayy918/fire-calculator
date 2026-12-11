@@ -229,6 +229,7 @@ function drawChart(svg, cfg) {
   const ticks = [a0];
   for (let a = Math.ceil((a0 + 3) / 10) * 10; a <= a1 - 4; a += 10) ticks.push(a);
   ticks.push(a1);
+  out += `<text x="${L - 12}" y="${H - 6}" text-anchor="end" font-weight="600">Age</text>`;
   for (const a of ticks) out += `<text x="${x(a)}" y="${H - 6}" text-anchor="middle">${a}</text>`;
   if (cfg.band) {
     const b = cfg.band, n = b.hi.length;
@@ -261,55 +262,55 @@ function renderResults(p, r) {
   const sim = r.simFiAge;
   $('sFin').textContent = short(r.fiNumber);
   $('sAgeLab').textContent = `Safe age (${p.successTarget}%)`;
-  $('sAge').textContent = sim === null ? 'Not yet' : String(sim);
-  $('sChanceLab').textContent = `Retire at ${p.goalAge}: money lasts`;
+  $('sAge').textContent = sim === null ? 'Not yet' : 'Age ' + sim;
+  $('sChanceLab').textContent = `Retire at age ${p.goalAge}: money lasts`;
   $('sChance').textContent = pct(r.chanceAtGoal);
 
   $('rFin').textContent = money(r.fiNumber);
   $('rFinHow').textContent = `${money(r.spending.withdrawBeforeSS)} a year ÷ ${p.wr}% withdrawal`;
 
   $('rSimLab').textContent = 'Safe retirement age';
-  $('rSim').textContent = sim === null ? `Not by ${p.planAge}` : 'Age ' + sim;
+  $('rSim').textContent = sim === null ? `Not by age ${p.planAge}` : 'Age ' + sim;
   $('rSimHow').textContent = sim === null ? `No age lasts to ${p.planAge} yr old in ${p.successTarget} of 100 simulations` : `Money lasts to ${p.planAge} yr old in ${p.successTarget} of 100 simulations`;
 
-  $('rAge').textContent = rule === null ? `Not by ${p.planAge}` : 'Age ' + fmtAge(rule);
+  $('rAge').textContent = rule === null ? `Not by age ${p.planAge}` : 'Age ' + fmtAge(rule);
   if (rule === null) $('rAgeHow').textContent = 'Try saving more or spending less';
   else $('rAgeHow').textContent = `If every year is average. ${r.chanceAtRule * 100 < p.successTarget ? 'Only ' : ''}${pct(r.chanceAtRule)} chance`;
 
   const n100 = (x) => Math.round(x * 100);
   if (sim === null) {
-    $('simInfo').innerHTML = `<p>The safe age is the first age where your money lasts to ${p.planAge} in at least ${p.successTarget} of 100 simulations. Each simulation is a random run of good and bad market years around your ${p.returnPct}% return.</p><p>No age reaches ${p.successTarget} of 100 here. Try saving more or spending less.</p>`;
+    $('simInfo').innerHTML = `<p>The safe age is the first age where your money lasts to age ${p.planAge} in at least ${p.successTarget} of 100 simulations. Each simulation is a random run of good and bad market years around your ${p.returnPct}% return.</p><p>No age reaches ${p.successTarget} of 100 here. Try saving more or spending less.</p>`;
   } else {
     const here = n100(FIRE.chance(p, sim));
     const before = sim > p.currentAge ? n100(FIRE.chance(p, sim - 1)) : null;
-    $('simInfo').innerHTML = `<p>The safe age is the first age where your money lasts to ${p.planAge} in at least ${p.successTarget} of 100 simulations. Each simulation is a random run of good and bad market years around your ${p.returnPct}% return.</p>` +
-      `<p><b>Example:</b> retire at ${sim} and the money lasts in ${here} of 100.` + (before === null ? '</p>' : ` Retire at ${sim - 1} and it lasts in only ${before}.</p>`);
+    $('simInfo').innerHTML = `<p>The safe age is the first age where your money lasts to age ${p.planAge} in at least ${p.successTarget} of 100 simulations. Each simulation is a random run of good and bad market years around your ${p.returnPct}% return.</p>` +
+      `<p><b>Example:</b> retire at age ${sim} and the money lasts in ${here} of 100.` + (before === null ? '</p>' : ` Retire at age ${sim - 1} and it lasts in only ${before}.</p>`);
   }
   if (rule === null) {
-    $('ruleInfo').innerHTML = `<p>This is the age your savings would reach your savings goal if the market earned exactly ${p.returnPct}% every year. Here, even that doesn't happen by ${p.planAge}.</p>`;
+    $('ruleInfo').innerHTML = `<p>This is the age your savings would reach your savings goal if the market earned exactly ${p.returnPct}% every year. Here, even that doesn't happen by age ${p.planAge}.</p>`;
   } else {
     const ra = Math.max(p.currentAge, Math.ceil(rule));
     $('ruleInfo').innerHTML = `<p>This is the age your savings reach your savings goal of ${short(r.fiNumber)} if the market earns exactly ${p.returnPct}% every year, with no bad years. Real markets swing, so treat it as a best case.</p>` +
-      `<p><b>Example:</b> retiring at ${ra} works in ${n100(r.chanceAtRule)} of 100 simulations.</p>`;
+      `<p><b>Example:</b> retiring at age ${ra} works in ${n100(r.chanceAtRule)} of 100 simulations.</p>`;
   }
   const cg = n100(r.chanceAtGoal);
-  $('chanceInfo').innerHTML = `<p>If you stop working at ${p.goalAge}, this is how often your money lasts to ${p.planAge} across 100 simulations of good and bad market years.</p>` +
+  $('chanceInfo').innerHTML = `<p>If you stop working at age ${p.goalAge}, this is how often your money lasts to age ${p.planAge} across 100 simulations of good and bad market years.</p>` +
     `<p><b>Example:</b> ${cg}% means the money lasts in ${cg} of 100 and runs out early in ${100 - cg}.</p>`;
-  $('rChanceLab').textContent = `If you retire at ${p.goalAge}`;
+  $('rChanceLab').textContent = `If you retire at age ${p.goalAge}`;
   $('rChance').textContent = pct(r.chanceAtGoal);
-  $('rChanceHow').textContent = `Chance your money lasts to ${p.planAge}`;
+  $('rChanceHow').textContent = `Chance your money lasts to age ${p.planAge}`;
 
   for (const b of document.querySelectorAll('[data-chart]')) b.setAttribute('aria-pressed', String(b.dataset.chart === state.chartAt));
   const out = r.expected.ranOutAge;
-  $('rLasts').textContent = out === null ? `Lasts past ${p.planAge} at the expected return` : `Runs out at ${out} at the expected return`;
+  $('rLasts').textContent = out === null ? `Lasts past age ${p.planAge} at the expected return` : `Runs out at age ${out} at the expected return`;
   const lo = r.bands.map((b) => b.p10), hi = r.bands.map((b) => b.p90), mid = r.bands.map((b) => b.p50);
   drawChart($('chart'), {
     from: p.currentAge, to: p.planAge,
     band: { start: p.currentAge, lo: lo, hi: hi },
     lines: [{ start: p.currentAge, vals: mid, color: 'var(--sage)' }],
-    hline: { v: r.fiNumber }, vline: { age: r.chartAge, label: 'Retire at ' + r.chartAge }
+    hline: { v: r.fiNumber }, vline: { age: r.chartAge, label: 'Retire at age ' + r.chartAge }
   });
-  $('chart').setAttribute('aria-label', `Portfolio by age, retiring at ${r.chartAge}. ` + (out === null ? `Money lasts past ${p.planAge} at the expected return.` : `Money runs out at ${out} at the expected return.`));
+  $('chart').setAttribute('aria-label', `Portfolio by age, retiring at age ${r.chartAge}. ` + (out === null ? `Money lasts past age ${p.planAge} at the expected return.` : `Money runs out at age ${out} at the expected return.`));
 
   const sp = r.spending;
   const parts = [
@@ -337,7 +338,7 @@ function renderResults(p, r) {
     let txt, cls;
     if (v === null && rule === null) { txt = 'Still not reached'; cls = ''; }
     else if (v === null) { txt = 'Not reached'; cls = 'bad'; }
-    else if (rule === null) { txt = 'Reached at ' + fmtAge(v); cls = 'good'; }
+    else if (rule === null) { txt = 'Reached at age ' + fmtAge(v); cls = 'good'; }
     else {
       const d = v - rule;
       if (Math.abs(d) < 0.05) { txt = 'No change'; cls = ''; }
@@ -370,10 +371,10 @@ function renderCompare() {
     ['Return', (x) => x.p.returnPct + '%'],
     ['Spend a year', (x) => short(x.r.spending.total)],
     ['Savings goal', (x) => short(x.r.fiNumber)],
-    ['Safe age', (x) => x.r.simFiAge === null ? '–' : `<b>${x.r.simFiAge}</b> <span class="small">(${x.p.successTarget}%)</span>`],
-    ['Earliest age, best case', (x) => x.r.ruleFiAge === null ? '–' : fmtAge(x.r.ruleFiAge) + ` <span class="small">(${pct(x.r.chanceAtRule)})</span>`],
-    ['Chance money lasts if you retire at goal age', (x) => pct(x.r.chanceAtGoal) + ` <span class="small">(${x.p.goalAge})</span>`],
-    ['Money lasts', (x) => x.r.expected.ranOutAge === null ? x.p.planAge + '+' : String(x.r.expected.ranOutAge)]
+    ['Safe age', (x) => x.r.simFiAge === null ? '–' : `<b>Age ${x.r.simFiAge}</b> <span class="small">(${x.p.successTarget}%)</span>`],
+    ['Earliest age, best case', (x) => x.r.ruleFiAge === null ? '–' : 'Age ' + fmtAge(x.r.ruleFiAge) + ` <span class="small">(${pct(x.r.chanceAtRule)})</span>`],
+    ['Chance money lasts if you retire at goal age', (x) => pct(x.r.chanceAtGoal) + ` <span class="small">(age ${x.p.goalAge})</span>`],
+    ['Money lasts to', (x) => x.r.expected.ranOutAge === null ? `Past age ${x.p.planAge}` : `Age ${x.r.expected.ranOutAge}`]
   ];
   const w = Math.floor(66 / rows.length);
   $('cmpTable').innerHTML = `<thead><tr><th scope="col" style="width:34%"><br></th>${rows.map((x, i) => `<th scope="col" style="width:${w}%;color:${STYLES[i].ink}">${esc(x.s.name || 'Untitled')}</th>`).join('')}</tr></thead><tbody>` +
