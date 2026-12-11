@@ -265,7 +265,7 @@ function renderResults(p, r) {
 
   $('rSimLab').textContent = 'Safe retirement age';
   $('rSim').textContent = sim === null ? `Not by ${p.planAge}` : 'Age ' + sim;
-  $('rSimHow').textContent = sim === null ? `No age lasts to ${p.planAge} in ${p.successTarget} of 100 market simulations` : `Money lasts to ${p.planAge} in ${p.successTarget} of 100 market simulations`;
+  $('rSimHow').textContent = sim === null ? `No age lasts to ${p.planAge} yr old in ${p.successTarget} of 100 market simulations` : `Money lasts to ${p.planAge} yr old in ${p.successTarget} of 100 market simulations`;
 
   $('rAge').textContent = rule === null ? `Not by ${p.planAge}` : 'Age ' + fmtAge(rule);
   if (rule === null) $('rAgeHow').textContent = 'Try saving more or spending less';
