@@ -458,7 +458,6 @@ function tourClose() {
   location.hash = 'plan';
   if (tourFrom && tourFrom.focus) tourFrom.focus();
 }
-$('tourOpen').addEventListener('click', tourOpen);
 $('tourSkip').addEventListener('click', tourClose);
 $('tourBack').addEventListener('click', () => tourShow(Math.max(0, tourAt - 1)));
 $('tourNext').addEventListener('click', () => { if (tourAt < TOUR.length - 1) tourShow(tourAt + 1); else tourClose(); });

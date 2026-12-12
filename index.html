@@ -64,8 +64,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--sage);flex:none}
 .kpiInfo{grid-column:1/-1;background:var(--card);border:1px solid var(--sageLine);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.5}
 .kpiInfo p{margin:0 0 8px}.kpiInfo p:last-child{margin:0}
 .kpi.main b,.kpi.main .small{color:var(--sageInk)}
-.topR{display:flex;align-items:center;gap:6px}
-.tourBtn{position:static;width:44px;height:44px;margin:-10px -10px -10px 0;align-items:center;justify-content:center}.tourBtn span{margin:0}
+.todayTag{flex:none;font-size:13px;color:var(--sageInk);background:var(--sageBg);border:1px solid var(--sageLine);border-radius:12px;padding:3px 10px;line-height:1.3}.todayTag b{font-weight:700}
 .nameRow{display:flex;align-items:center;gap:6px;border-bottom:1.5px dashed var(--fline);padding-bottom:4px}
 .nameRow:focus-within{border-bottom-color:var(--sky);border-bottom-style:solid}
 .nameRow input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:700 20px/1.3 inherit;padding:6px 0;outline:none}
@@ -108,7 +107,7 @@ nav a[aria-current=page] svg{stroke-width:2.6}
 <body>
 <div class="wrap">
 <header>
-  <div class="top"><h1 id="title">Your Plan</h1><span class="topR"><span class="small">Today's dollars</span><button type="button" class="info tourBtn" id="tourOpen" aria-label="How this app works"><span aria-hidden="true">i</span></button></span></div>
+  <div class="top"><h1 id="title">Your Plan</h1><span class="todayTag"><b>Today's</b> Dollars</span></div>
   <div class="chips" id="chips" role="group" aria-label="Your plans"></div>
   <a class="strip" href="#results" aria-label="Open results">
     <span><span class="small">Savings goal</span><b id="sFin">–</b></span>
@@ -296,8 +295,8 @@ nav a[aria-current=page] svg{stroke-width:2.6}
   <a href="#compare" data-nav="compare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg><span>3. Compare Plans</span></a>
 </div></nav>
 
-<script src="cities.js?v=13"></script>
-<script src="engine.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="cities.js?v=14"></script>
+<script src="engine.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
