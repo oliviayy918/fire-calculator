@@ -131,11 +131,31 @@ function newScenario() {
 function editName() { const el = $('name'); el.focus(); el.select(); }
 $('rename').addEventListener('click', editName);
 
+// Only one explanation is open at a time. It closes on a tap anywhere else,
+// on typing in any field, on Escape and when you switch tabs.
+function closeInfo(except) {
+  for (const b of document.querySelectorAll('.info[data-info]')) {
+    if (b === except) continue;
+    b.setAttribute('aria-expanded', 'false');
+    $(b.dataset.info).hidden = true;
+  }
+}
 document.querySelectorAll('.info[data-info]').forEach((btn) => btn.addEventListener('click', () => {
   const open = btn.getAttribute('aria-expanded') !== 'true';
+  closeInfo(btn);
   btn.setAttribute('aria-expanded', String(open));
   $(btn.dataset.info).hidden = !open;
 }));
+document.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.info[data-info]') || e.target.closest('.kpiInfo')) return;
+  closeInfo();
+});
+document.addEventListener('focusin', (e) => { if (e.target.matches('input, select, textarea')) closeInfo(); });
+document.addEventListener('input', () => closeInfo());
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { const o = document.querySelector('.info[aria-expanded=true]'); closeInfo(); if (o) o.focus(); }
+});
+window.addEventListener('hashchange', () => closeInfo());
 $('chips').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.add) { newScenario(); return; }
