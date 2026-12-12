@@ -31,8 +31,9 @@ h2{margin:0;font-size:16px;font-weight:600}
 .chip.add{border-style:dashed;background:transparent}
 .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit}
 .strip>*{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:2px}.strip b{display:block;font-size:clamp(16px,4.8vw,19px);line-height:1.2;white-space:nowrap}
-.strip .fi b{color:var(--sageInk)}
-.strip>.stripNote{grid-column:1/-1;display:block;font-size:12px;line-height:1.4;color:var(--mute);border-top:1px solid var(--line);padding-top:6px}
+.strip .fi b{font-weight:800}
+.sLabI{display:flex;align-items:center;justify-content:space-between;min-width:0}.sLabI .info.rowInfo{width:36px;height:36px;margin:-8px -8px -8px 0}
+.stripInfo{margin-top:8px}
 main section[data-view]{display:none;padding-top:16px}
 main section[data-view].on{display:flex;flex-direction:column;gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -57,20 +58,20 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--sage);flex:none}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .kpi{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 .kpi b{font-size:clamp(18px,5.4vw,24px);line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
-.kpi.main{background:var(--sageBg);border-color:var(--sageLine)}
+.kpi.main{background:var(--card)}
 .kpi{position:relative}.kpi .lab{padding-right:30px}
 .info{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:flex-start;justify-content:flex-end}
 .info span{display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin:6px 6px 0 0;border-radius:50%;border:1.5px solid var(--sageInk);color:var(--sageInk);font:italic 700 13px/1 Georgia,serif}
 .info[aria-expanded=true] span{background:var(--sageInk);color:var(--card)}
-.kpiInfo{grid-column:1/-1;background:var(--card);border:1px solid var(--sageLine);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.5}
+.kpiInfo{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.5}
 .kpiInfo p{margin:0 0 8px}.kpiInfo p:last-child{margin:0}
-.kpi.main b,.kpi.main .small{color:var(--sageInk)}
+.kpi.main b{font-weight:800}
 .labI{display:flex;align-items:center;gap:0;min-width:0}
 .info.rowInfo{position:static;flex:none;width:40px;height:40px;margin:-8px -6px -8px 0;align-items:center;justify-content:center}.info.rowInfo span{margin:0}
 .rowPanel{margin-top:-4px}.rowPanel ul{margin:0;padding-left:18px}.rowPanel li{margin:2px 0}
-.wd{display:flex;flex-direction:column;gap:2px;background:var(--sageBg);border:1px solid var(--sageLine);border-radius:14px;padding:12px 14px}.wd b{font-size:28px;line-height:1.15;color:var(--sageInk)}.wd .small{color:var(--sageInk)}
+.wd{display:flex;flex-direction:column;gap:2px}.wd b{font-size:28px;line-height:1.15;font-weight:800}
 .subtot{border-top:1px solid var(--line);padding-top:6px}
-.todayTag{flex:none;font-size:13px;color:var(--sageInk);background:var(--sageBg);border:1px solid var(--sageLine);border-radius:12px;padding:3px 10px;line-height:1.3}.todayTag b{font-weight:700}
+.todayTag{flex:none;font-size:13px;color:var(--mute)}.todayTag b{font-weight:700;color:var(--ink)}
 .nameRow{display:flex;align-items:center;gap:6px;border-bottom:1.5px dashed var(--fline);padding-bottom:4px}
 .nameRow:focus-within{border-bottom-color:var(--sky);border-bottom-style:solid}
 .nameRow input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:700 20px/1.3 inherit;padding:6px 0;outline:none}
@@ -115,130 +116,130 @@ nav a[aria-current=page] svg{stroke-width:2.6}
 <header>
   <div class="top"><h1 id="title">Your Plan</h1><span class="todayTag"><b>Today's</b> Dollars</span></div>
   <div class="chips" id="chips" role="group" aria-label="Your plans"></div>
-  <a class="strip" href="#results" aria-label="Open results">
-    <span><span class="small">Savings goal</span><b id="sFin">–</b></span>
-    <span class="fi"><span class="small" id="sAgeLab">Safe age</span><b id="sAge">–</b></span>
-    <span><span class="small" id="sChanceLab">Retire at goal: money lasts</span><b id="sChance">–</b></span>
-    <span class="stripNote" id="sNote"></span>
-  </a>
+  <div class="strip">
+    <span><span class="small">Savings Goal</span><b id="sFin">–</b></span>
+    <span class="fi"><span class="sLabI"><span class="small" id="sAgeLab">Safe Age</span><button type="button" class="info rowInfo" data-info="sInfo" aria-expanded="false" aria-controls="sInfo" aria-label="What the safe age means"><span aria-hidden="true">i</span></button></span><b id="sAge">–</b></span>
+    <span><span class="small" id="sChanceLab">Retire at Goal: Money Lasts</span><b id="sChance">–</b></span>
+  </div>
+  <div class="kpiInfo stripInfo" id="sInfo" hidden></div>
 </header>
 
 <main>
 <section data-view="plan" id="plan">
   <div class="card">
-    <div class="nameRow"><input id="name" type="text" data-k="name" placeholder="Name your scenario" aria-label="Plan name" autocomplete="off" maxlength="40"><button type="button" class="pencil" id="rename" aria-label="Rename this plan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
+    <div class="nameRow"><input id="name" type="text" data-k="name" placeholder="Name Your Scenario" aria-label="Plan name" autocomplete="off" maxlength="40"><button type="button" class="pencil" id="rename" aria-label="Rename this plan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
   </div>
 
   <div class="card">
-    <h2>About you</h2>
-    <div class="row"><label for="currentAge">Current age</label><div class="fld"><input id="currentAge" type="number" inputmode="numeric" data-k="currentAge"></div></div>
-    <div class="row"><label for="goalAge">Goal: retire by age</label><div class="fld"><input id="goalAge" type="number" inputmode="numeric" data-k="goalAge"></div></div>
-    <div class="row"><label for="planAge">Plan money to age</label><div class="fld"><input id="planAge" type="number" inputmode="numeric" data-k="planAge"></div></div>
+    <h2>About You</h2>
+    <div class="row"><label for="currentAge">Current Age</label><div class="fld"><input id="currentAge" type="number" inputmode="numeric" data-k="currentAge"></div></div>
+    <div class="row"><label for="goalAge">Goal: Retire by Age</label><div class="fld"><input id="goalAge" type="number" inputmode="numeric" data-k="goalAge"></div></div>
+    <div class="row"><label for="planAge">Plan Money to Age</label><div class="fld"><input id="planAge" type="number" inputmode="numeric" data-k="planAge"></div></div>
   </div>
 
   <div class="card">
-    <h2>Your money today</h2>
-    <div class="row"><label for="savings">Invested savings</label><div class="fld"><span>$</span><input id="savings" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="savings"></div></div>
-    <div class="row"><span class="labI"><label for="annualSavings">Saved per year</label><button type="button" class="info rowInfo" data-info="savInfo" aria-expanded="false" aria-controls="savInfo" aria-label="How saving per year works"><span aria-hidden="true">i</span></button></span><div class="fld"><span>$</span><input id="annualSavings" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="annualSavings"></div></div>
+    <h2>Your Money Today</h2>
+    <div class="row"><label for="savings">Invested Savings</label><div class="fld"><span>$</span><input id="savings" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="savings"></div></div>
+    <div class="row"><span class="labI"><label for="annualSavings">Saved Per Year</label><button type="button" class="info rowInfo" data-info="savInfo" aria-expanded="false" aria-controls="savInfo" aria-label="How saving per year works"><span aria-hidden="true">i</span></button></span><div class="fld"><span>$</span><input id="annualSavings" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="annualSavings"></div></div>
     <div class="kpiInfo rowPanel" id="savInfo" hidden></div>
-    <div class="row"><label for="savingsGrowth">Savings grow per year, above inflation</label><div class="fld"><input id="savingsGrowth" type="number" inputmode="decimal" step="0.5" data-k="savingsGrowth"><span>%</span></div></div>
-    <div class="row"><label for="homeEquity">Home equity</label><div class="fld"><span>$</span><input id="homeEquity" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="homeEquity"></div></div>
-    <label class="check"><input id="sellHome" type="checkbox" data-k="sellHome">Sell the home when I retire and invest the money</label>
-    <div class="row"><label for="sellCostPct">Selling costs</label><div class="fld"><input id="sellCostPct" type="number" inputmode="decimal" data-k="sellCostPct"><span>%</span></div></div>
+    <div class="row"><label for="savingsGrowth">Savings Grow Per Year, Above Inflation</label><div class="fld"><input id="savingsGrowth" type="number" inputmode="decimal" step="0.5" data-k="savingsGrowth"><span>%</span></div></div>
+    <div class="row"><label for="homeEquity">Home Equity</label><div class="fld"><span>$</span><input id="homeEquity" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="homeEquity"></div></div>
+    <label class="check"><input id="sellHome" type="checkbox" data-k="sellHome">Sell the Home When I Retire and Invest the Money</label>
+    <div class="row"><label for="sellCostPct">Selling Costs</label><div class="fld"><input id="sellCostPct" type="number" inputmode="decimal" data-k="sellCostPct"><span>%</span></div></div>
   </div>
 
   <div class="card">
     <h2>Markets</h2>
-    <div class="row"><label for="returnPct">Expected investment return</label><b id="returnOut">7%</b></div>
+    <div class="row"><label for="returnPct">Expected Investment Return</label><b id="returnOut">7%</b></div>
     <input id="returnPct" type="range" min="2" max="12" step="0.5" data-k="returnPct" aria-describedby="returnHelp">
     <div class="row small" id="returnHelp"><span>2% careful</span><span>Before inflation and fees</span><span>12% hopeful</span></div>
-    <div class="row"><label for="feePct">Investment fees</label><div class="fld"><input id="feePct" type="number" inputmode="decimal" step="0.05" data-k="feePct"><span>%</span></div></div>
-    <div class="row"><label for="inflNow">Inflation where you live now</label><div class="fld"><input id="inflNow" type="number" inputmode="decimal" step="0.1" data-k="inflNow"><span>%</span></div></div>
-    <div class="row"><span class="labI"><label for="wr">Withdrawal rate (fixed rule)</label><button type="button" class="info rowInfo" data-info="wrInfo" aria-expanded="false" aria-controls="wrInfo" aria-label="How to pick a withdrawal rate"><span aria-hidden="true">i</span></button></span><div class="fld"><input id="wr" type="number" inputmode="decimal" step="0.1" data-k="wr"><span>%</span></div></div>
+    <div class="row"><label for="feePct">Investment Fees</label><div class="fld"><input id="feePct" type="number" inputmode="decimal" step="0.05" data-k="feePct"><span>%</span></div></div>
+    <div class="row"><label for="inflNow">Inflation Where You Live Now</label><div class="fld"><input id="inflNow" type="number" inputmode="decimal" step="0.1" data-k="inflNow"><span>%</span></div></div>
+    <div class="row"><span class="labI"><label for="wr">Withdrawal Rate (Fixed Rule)</label><button type="button" class="info rowInfo" data-info="wrInfo" aria-expanded="false" aria-controls="wrInfo" aria-label="How to pick a withdrawal rate"><span aria-hidden="true">i</span></button></span><div class="fld"><input id="wr" type="number" inputmode="decimal" step="0.1" data-k="wr"><span>%</span></div></div>
     <div class="kpiInfo rowPanel" id="wrInfo" hidden></div>
-    <div class="row"><span class="labI"><label for="volPct">Market swings (yearly ups and downs)</label><button type="button" class="info rowInfo" data-info="volInfo" aria-expanded="false" aria-controls="volInfo" aria-label="How to pick market swings"><span aria-hidden="true">i</span></button></span><div class="fld"><input id="volPct" type="number" inputmode="decimal" data-k="volPct"><span>%</span></div></div>
+    <div class="row"><span class="labI"><label for="volPct">Market Swings (Yearly Ups and Downs)</label><button type="button" class="info rowInfo" data-info="volInfo" aria-expanded="false" aria-controls="volInfo" aria-label="How to pick market swings"><span aria-hidden="true">i</span></button></span><div class="fld"><input id="volPct" type="number" inputmode="decimal" data-k="volPct"><span>%</span></div></div>
     <div class="kpiInfo rowPanel" id="volInfo" hidden><p>How much your yearly return moves around its average. A higher number means bigger good and bad years, which lowers your chances in the simulations. It doesn't change the savings goal or the best-case age.</p><p><b>Rough guide by mix, from long-run history:</b></p><ul><li>All or mostly stocks: 15 to 20%</li><li>80% stocks, 20% bonds: about 13%</li><li>60% stocks, 40% bonds: about 10%</li><li>Mostly bonds: 5 to 7%</li></ul><p>Keep it in step with your return: a calmer mix usually earns a lower average return too.</p></div>
-    <div class="row"><label for="successTarget">Chance of success you want</label><select id="successTarget" data-k="successTarget"><option value="75">75%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option></select></div>
+    <div class="row"><label for="successTarget">Chance of Success You Want</label><select id="successTarget" data-k="successTarget"><option value="75">75%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option></select></div>
   </div>
 
   <div class="card">
-    <h2>Where you retire</h2>
+    <h2>Where You Retire</h2>
     <div class="row"><label for="city">City</label><select id="city" data-k="city"></select></div>
     <p class="hint">Picking a city fills in local inflation, living spend and healthcare costs from public sources, scaled by the lifestyle you pick. Change any of them.</p>
     <p class="small" id="citySrc" style="margin:0"></p>
-    <div class="row"><span class="lab" id="peopleLab">People in your household</span></div>
-    <div class="seg" role="group" aria-labelledby="peopleLab"><button type="button" data-seg="people" data-v="1">Just me</button><button type="button" data-seg="people" data-v="2">Two people</button></div>
-    <div class="row"><span class="lab" id="lifeLab">Your lifestyle there</span></div>
+    <div class="row"><span class="lab" id="peopleLab">People in Your Household</span></div>
+    <div class="seg" role="group" aria-labelledby="peopleLab"><button type="button" data-seg="people" data-v="1">Just Me</button><button type="button" data-seg="people" data-v="2">Two People</button></div>
+    <div class="row"><span class="lab" id="lifeLab">Your Lifestyle There</span></div>
     <div class="seg" role="group" aria-labelledby="lifeLab"><button type="button" data-seg="lifestyle" data-v="local">Local</button><button type="button" data-seg="lifestyle" data-v="expat">Comfortable</button><button type="button" data-seg="lifestyle" data-v="premium">Premium</button></div>
     <p class="small" style="margin:0">Local is the typical budget of someone living there (1×). Comfortable is for an expat, and adds 40% for a nicer flat in a popular area, eating out and imported goods (1.4×). Premium doubles it for a large central flat and frequent dining out (2×).</p>
-    <div class="row"><label for="inflCity">Local inflation in that city</label><div class="fld"><input id="inflCity" type="number" inputmode="decimal" step="0.1" data-k="inflCity"><span>%</span></div></div>
-    <div class="row"><label for="living">Living spend per year, rent included</label><div class="fld"><span>$</span><input id="living" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="living"></div></div>
-    <div class="row"><span class="lab" id="tierLab">Healthcare cost tier, by local standard</span></div>
+    <div class="row"><label for="inflCity">Local Inflation in That City</label><div class="fld"><input id="inflCity" type="number" inputmode="decimal" step="0.1" data-k="inflCity"><span>%</span></div></div>
+    <div class="row"><label for="living">Living Spend Per Year, Rent Included</label><div class="fld"><span>$</span><input id="living" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="living"></div></div>
+    <div class="row"><span class="lab" id="tierLab">Healthcare Cost Tier, by Local Standard</span></div>
     <div class="seg" role="group" aria-labelledby="tierLab"><button type="button" data-seg="healthTier" data-v="low">Low</button><button type="button" data-seg="healthTier" data-v="mid">Mid</button><button type="button" data-seg="healthTier" data-v="high">High</button></div>
     <p class="small" style="margin:0">Low is public or basic local cover, mid is good private local insurance, high is a premium international plan. These are premiums only, so add room for co-pays.</p>
-    <div class="row"><label for="healthCost">Healthcare per person per year</label><div class="fld"><span>$</span><input id="healthCost" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="healthCost"></div></div>
-    <div class="row"><label for="travel">Travel budget per year</label><div class="fld"><span>$</span><input id="travel" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="travel"></div></div>
-    <div class="row"><label for="other">Other spending per year</label><div class="fld"><span>$</span><input id="other" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="other"></div></div>
+    <div class="row"><label for="healthCost">Healthcare Per Person Per Year</label><div class="fld"><span>$</span><input id="healthCost" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="healthCost"></div></div>
+    <div class="row"><label for="travel">Travel Budget Per Year</label><div class="fld"><span>$</span><input id="travel" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="travel"></div></div>
+    <div class="row"><label for="other">Other Spending Per Year</label><div class="fld"><span>$</span><input id="other" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="other"></div></div>
   </div>
 
   <div class="card">
-    <h2>Taxes and later income</h2>
-    <div class="row"><span class="labI"><label for="tax">Tax on money you withdraw</label><button type="button" class="info rowInfo" data-info="taxInfo" aria-expanded="false" aria-controls="taxInfo" aria-label="How to pick a tax rate"><span aria-hidden="true">i</span></button></span><div class="fld"><input id="tax" type="number" inputmode="decimal" data-k="tax"><span>%</span></div></div>
+    <h2>Taxes and Later Income</h2>
+    <div class="row"><span class="labI"><label for="tax">Tax on Money You Withdraw</label><button type="button" class="info rowInfo" data-info="taxInfo" aria-expanded="false" aria-controls="taxInfo" aria-label="How to pick a tax rate"><span aria-hidden="true">i</span></button></span><div class="fld"><input id="tax" type="number" inputmode="decimal" data-k="tax"><span>%</span></div></div>
     <div class="kpiInfo rowPanel" id="taxInfo" hidden></div>
-    <div class="row"><label for="ssAmount">Social Security or pension per year, after tax</label><div class="fld"><span>$</span><input id="ssAmount" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="ssAmount"></div></div>
-    <div class="row"><label for="ssAge">Starting at age</label><div class="fld"><input id="ssAge" type="number" inputmode="numeric" data-k="ssAge"></div></div>
+    <div class="row"><label for="ssAmount">Social Security or Pension Per Year, After Tax</label><div class="fld"><span>$</span><input id="ssAmount" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="ssAmount"></div></div>
+    <div class="row"><label for="ssAge">Starting at Age</label><div class="fld"><input id="ssAge" type="number" inputmode="numeric" data-k="ssAge"></div></div>
   </div>
 
   <div class="card">
-    <h2>One-off costs</h2>
-    <div class="row"><label for="movingCost">Moving cost when you retire</label><div class="fld"><span>$</span><input id="movingCost" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="movingCost"></div></div>
-    <div class="row"><label for="oneOffAmount">Another one-off cost</label><div class="fld"><span>$</span><input id="oneOffAmount" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="oneOffAmount"></div></div>
-    <div class="row"><label for="oneOffAge">At age (0 for none)</label><div class="fld"><input id="oneOffAge" type="number" inputmode="numeric" data-k="oneOffAge"></div></div>
+    <h2>One-Off Costs</h2>
+    <div class="row"><label for="movingCost">Moving Cost When You Retire</label><div class="fld"><span>$</span><input id="movingCost" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="movingCost"></div></div>
+    <div class="row"><label for="oneOffAmount">Another One-Off Cost</label><div class="fld"><span>$</span><input id="oneOffAmount" type="text" inputmode="numeric" autocomplete="off" data-money="1" data-k="oneOffAmount"></div></div>
+    <div class="row"><label for="oneOffAge">At Age (0 for None)</label><div class="fld"><input id="oneOffAge" type="number" inputmode="numeric" data-k="oneOffAge"></div></div>
   </div>
 
   <div class="btns">
-    <button type="button" class="btn" id="saveNew">Save as a new plan</button>
-    <button type="button" class="btn ghost" id="resetOne">Reset this plan</button>
-    <button type="button" class="btn warn" id="delOne">Delete this plan</button>
+    <button type="button" class="btn" id="saveNew">Save as a New Plan</button>
+    <button type="button" class="btn ghost" id="resetOne">Reset This Plan</button>
+    <button type="button" class="btn warn" id="delOne">Delete This Plan</button>
   </div>
   <p class="foot" id="delNote" aria-live="polite"></p>
 </section>
 
 <section data-view="results" id="results">
   <div class="kpis">
-    <div class="kpi"><span class="small">Savings goal</span><b id="rFin">–</b><span class="small" id="rFinHow"></span></div>
-    <div class="kpi main"><span class="small lab" id="rSimLab">Safe retirement age</span><button type="button" class="info" data-info="simInfo" aria-expanded="false" aria-controls="simInfo" aria-label="How the safe retirement age is calculated"><span aria-hidden="true">i</span></button><b id="rSim">–</b><span class="small" id="rSimHow"></span></div>
+    <div class="kpi"><span class="small">Savings Goal</span><b id="rFin">–</b><span class="small" id="rFinHow"></span></div>
+    <div class="kpi main"><span class="small lab" id="rSimLab">Safe Retirement Age</span><button type="button" class="info" data-info="simInfo" aria-expanded="false" aria-controls="simInfo" aria-label="How the safe retirement age is calculated"><span aria-hidden="true">i</span></button><b id="rSim">–</b><span class="small" id="rSimHow"></span></div>
     <div class="kpiInfo" id="simInfo" hidden></div>
-    <div class="kpi"><span class="small lab">Earliest age, best case</span><button type="button" class="info" data-info="ruleInfo" aria-expanded="false" aria-controls="ruleInfo" aria-label="What the earliest age means"><span aria-hidden="true">i</span></button><b id="rAge">–</b><span class="small" id="rAgeHow"></span></div>
-    <div class="kpi"><span class="small lab" id="rChanceLab">If you retire at your goal</span><button type="button" class="info" data-info="chanceInfo" aria-expanded="false" aria-controls="chanceInfo" aria-label="What this chance means"><span aria-hidden="true">i</span></button><b id="rChance">–</b><span class="small" id="rChanceHow">Chance your money lasts</span></div>
+    <div class="kpi"><span class="small lab">Earliest Age, Best Case</span><button type="button" class="info" data-info="ruleInfo" aria-expanded="false" aria-controls="ruleInfo" aria-label="What the earliest age means"><span aria-hidden="true">i</span></button><b id="rAge">–</b><span class="small" id="rAgeHow"></span></div>
+    <div class="kpi"><span class="small lab" id="rChanceLab">If You Retire at Your Goal</span><button type="button" class="info" data-info="chanceInfo" aria-expanded="false" aria-controls="chanceInfo" aria-label="What this chance means"><span aria-hidden="true">i</span></button><b id="rChance">–</b><span class="small" id="rChanceHow">Chance your money lasts</span></div>
     <div class="kpiInfo" id="ruleInfo" hidden></div>
     <div class="kpiInfo" id="chanceInfo" hidden></div>
   </div>
 
   <div class="card">
-    <h2>Portfolio by age</h2>
+    <h2>Portfolio by Age</h2>
     <span class="small" id="rLasts" style="margin-top:-8px"></span>
-    <div class="seg" role="group" aria-label="Retirement age shown in the chart"><button type="button" data-chart="goal">At goal age</button><button type="button" data-chart="fi">At earliest age</button></div>
+    <div class="seg" role="group" aria-label="Retirement age shown in the chart"><button type="button" data-chart="goal">At Goal Age</button><button type="button" data-chart="fi">At Earliest Age</button></div>
     <svg class="chart" id="chart" role="img" aria-label="Portfolio by age"></svg>
-    <div class="legend"><span><i style="border-top:3px solid var(--sage)"></i>Typical markets</span><span><i style="border-top:3px solid var(--sky)"></i>Bad markets (1 in 10)</span><span><i style="border-top:2px dashed var(--peach)"></i>Savings goal</span></div>
+    <div class="legend"><span><i style="border-top:3px solid var(--sage)"></i>Typical Markets</span><span><i style="border-top:3px solid var(--sky)"></i>Bad Markets (1 in 10)</span><span><i style="border-top:2px dashed var(--peach)"></i>Savings Goal</span></div>
     <p class="small" style="margin:0" id="chartNote">Half of the simulations end above the green line. Only 1 in 10 ends below the blue one, so plan around the blue line if you want to be safe.</p>
   </div>
 
   <div class="card">
-    <h2>Yearly withdrawal in retirement</h2>
+    <h2>Yearly Withdrawal in Retirement</h2>
     <div class="wd"><b id="rWithdraw">–</b><span class="small" id="rWithdrawHow"></span></div>
     <div class="bar" id="spendBar" role="img"></div>
     <div id="spendList" style="display:flex;flex-direction:column;gap:6px;font-size:15px"></div>
   </div>
 
   <div class="card">
-    <h2>What moves your earliest age most</h2>
+    <h2>What Moves Your Earliest Age Most</h2>
     <div id="sens" class="sens"></div>
   </div>
 
   <div class="card">
     <details>
-      <summary>How the math works</summary>
+      <summary>How the Math Works</summary>
       <ul>
         <li>Everything is in today's dollars. Returns are turned into real returns by taking off fees and inflation.</li>
         <li>Before you retire, savings grow at your return minus fees and the inflation where you live now. After you retire, they grow at your return minus fees and the city's local inflation.</li>
@@ -272,16 +273,16 @@ nav a[aria-current=page] svg{stroke-width:2.6}
 
 <section data-view="compare" id="compare">
   <div class="card empty" id="cmpEmpty" hidden>
-    <h2>You have one plan so far</h2>
+    <h2>You Have One Plan So Far</h2>
     <p class="small">Copy it, change a few numbers, and see the two side by side.</p>
-    <button type="button" class="btn" id="cmpAdd">Add a plan to compare</button>
+    <button type="button" class="btn" id="cmpAdd">Add a Plan to Compare</button>
   </div>
   <div class="card" id="cmpPickCard">
-    <h2>Pick up to three plans</h2>
+    <h2>Pick Up to Three Plans</h2>
     <div class="picks" id="picks"></div>
   </div>
   <div class="card" id="cmpChartCard">
-    <h2>Portfolio by age</h2>
+    <h2>Portfolio by Age</h2>
     <p class="small" style="margin:0">Each line is the typical outcome, retiring at that plan's earliest best-case age.</p>
     <svg class="chart" id="cmpChart" role="img" aria-label="Portfolio by age for each plan"></svg>
     <div class="legend" id="cmpLegend"></div>
@@ -308,8 +309,8 @@ nav a[aria-current=page] svg{stroke-width:2.6}
   <a href="#compare" data-nav="compare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg><span>3. Compare Plans</span></a>
 </div></nav>
 
-<script src="cities.js?v=15"></script>
-<script src="engine.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="cities.js?v=16"></script>
+<script src="engine.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

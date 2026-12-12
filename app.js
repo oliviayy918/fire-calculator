@@ -6,12 +6,12 @@ const CITY = Object.fromEntries(window.CITIES.map((c) => [c.id, c]));
 const TIER_NAME = { low: 'Low', mid: 'Mid', high: 'High' };
 // Lifestyle multiplies the city's typical local living cost (livingcost.org).
 const LIFE = { local: 1, expat: 1.4, premium: 2 };
-const LIFE_NAME = { local: 'Local', expat: 'Comfortable expat', premium: 'Premium' };
+const LIFE_NAME = { local: 'Local', expat: 'Comfortable Expat', premium: 'Premium' };
 const cityLiving = (s, c) => Math.round(c.living * (s.people === 2 ? 1.6 : 1) * (LIFE[s.lifestyle] || 1) / 100) * 100;
 const NUM_KEYS = ['currentAge', 'goalAge', 'planAge', 'savings', 'annualSavings', 'savingsGrowth', 'homeEquity', 'sellCostPct', 'returnPct', 'feePct', 'volPct', 'inflNow', 'inflCity', 'wr', 'tax', 'living', 'healthCost', 'travel', 'other', 'ssAmount', 'ssAge', 'movingCost', 'oneOffAmount', 'oneOffAge', 'successTarget'];
 
 const BASE = {
-  name: 'My plan', currentAge: 35, goalAge: 50, planAge: 90, savings: 250000, annualSavings: 40000, savingsGrowth: 0,
+  name: 'My Plan', currentAge: 35, goalAge: 50, planAge: 90, savings: 250000, annualSavings: 40000, savingsGrowth: 0,
   homeEquity: 0, sellHome: false, sellCostPct: 6, returnPct: 7, feePct: 0.2, volPct: 15, inflNow: 3, wr: 3.5,
   successTarget: 90, tax: 10, city: 'lisbon', people: 1, lifestyle: 'expat', inflCity: 1.9, living: 33000, healthTier: 'mid',
   healthTiers: { low: 800, mid: 2000, high: 5500 }, healthCost: 2000, travel: 8000, other: 0,
@@ -33,27 +33,28 @@ function preset(id, name, city, tier, extra, lifestyle) {
   return Object.assign(s, extra);
 }
 function defaults() {
-  return [preset('s1', 'My plan', 'lisbon', 'mid', {})];
+  return [preset('s1', 'My Plan', 'lisbon', 'mid', {})];
 }
 // Older versions started with three sample scenarios. Rename "Base" and drop the
 // two samples only if they were never edited, so nobody loses their own numbers.
 const OLD_SAMPLES = { Lean: () => preset('s2', 'Lean', 'chiangmai', 'low', { travel: 6000 }, 'local'), Comfort: () => preset('s3', 'Comfort', 'valencia', 'high', { travel: 12000, returnPct: 6 }, 'premium') };
 function sameAs(a, b) { return Object.keys(b).every((k) => k === 'id' || JSON.stringify(a[k]) === JSON.stringify(b[k])); }
 function migrate(st) {
-  if (st.v >= 4) return st;
+  if (st.v >= 5) return st;
+  if (st.v === 4) { for (const s of st.scenarios) if (s.name === 'My plan') s.name = 'My Plan'; st.v = 5; return st; }
   st.scenarios = st.scenarios.filter((s) => !(OLD_SAMPLES[s.name] && sameAs(s, OLD_SAMPLES[s.name]())));
   if (!st.scenarios.length) st.scenarios = defaults();
-  for (const s of st.scenarios) if (s.name === 'Base') s.name = 'My plan';
+  for (const s of st.scenarios) if (s.name === 'Base') s.name = 'My Plan';
   st.compare = (st.compare || []).filter((id) => st.scenarios.some((s) => s.id === id));
   if (!st.scenarios.some((s) => s.id === st.active)) st.active = st.scenarios[0].id;
-  st.v = 4;
+  st.v = 5;
   return st;
 }
 
 let state;
 try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
 if (!state || !Array.isArray(state.scenarios) || !state.scenarios.length) {
-  state = { v: 4, scenarios: defaults(), active: 's1', compare: ['s1'], chartAt: 'goal' };
+  state = { v: 5, scenarios: defaults(), active: 's1', compare: ['s1'], chartAt: 'goal' };
 }
 state = migrate(state);
 state.scenarios = state.scenarios.map((s) => Object.assign({}, BASE, s, { healthTiers: Object.assign({}, BASE.healthTiers, s.healthTiers) }));
@@ -115,8 +116,8 @@ function renderCitySrc(s) {
 }
 
 function renderChips() {
-  $('chips').innerHTML = state.scenarios.map((s) => `<button type="button" class="chip" data-id="${esc(s.id)}" aria-pressed="${s.id === state.active}">${esc(s.name || 'Unnamed plan')}</button>`).join('') +
-    '<button type="button" class="chip add" data-add="1">+ New plan</button>';
+  $('chips').innerHTML = state.scenarios.map((s) => `<button type="button" class="chip" data-id="${esc(s.id)}" aria-pressed="${s.id === state.active}">${esc(s.name || 'Unnamed Plan')}</button>`).join('') +
+    '<button type="button" class="chip add" data-add="1">+ New Plan</button>';
 }
 
 function newScenario() {
@@ -206,12 +207,12 @@ let delArmed = 0;
 $('delOne').addEventListener('click', () => {
   const note = $('delNote');
   if (state.scenarios.length < 2) { note.textContent = 'Keep at least one plan.'; return; }
-  if (Date.now() - delArmed > 4000) { delArmed = Date.now(); $('delOne').textContent = 'Tap again to delete'; setTimeout(() => { $('delOne').textContent = 'Delete this plan'; }, 4000); return; }
+  if (Date.now() - delArmed > 4000) { delArmed = Date.now(); $('delOne').textContent = 'Tap Again to Delete'; setTimeout(() => { $('delOne').textContent = 'Delete This Plan'; }, 4000); return; }
   const id = state.active;
   state.scenarios = state.scenarios.filter((s) => s.id !== id);
   state.compare = state.compare.filter((x) => x !== id);
   state.active = state.scenarios[0].id;
-  delArmed = 0; $('delOne').textContent = 'Delete this plan'; note.textContent = 'Plan deleted.';
+  delArmed = 0; $('delOne').textContent = 'Delete This Plan'; note.textContent = 'Plan deleted.';
   fillForm(); schedule();
 });
 
@@ -274,21 +275,21 @@ function renderResults(p, r) {
   const rule = r.ruleFiAge;
   const sim = r.simFiAge;
   $('sFin').textContent = short(r.fiNumber);
-  $('sNote').textContent = sim === null ? `Safe age: no age lets your money last to age ${p.planAge} in ${p.successTarget} of 100 simulations.` : `Safe age: your money lasts to age ${p.planAge} in ${p.successTarget} of 100 simulations.`;
+  $('sInfo').innerHTML = `<p>The safe age is the first age where your money lasts to age ${p.planAge} in at least ${p.successTarget} of 100 simulations of good and bad market years.</p>` + (sim === null ? `<p>No age reaches ${p.successTarget} of 100 here. Try saving more or spending less.</p>` : `<p><b>Example:</b> retire at age ${sim} and your money lasts in ${Math.round(FIRE.chance(p, sim) * 100)} of 100.` + (sim > p.currentAge ? ` Retire at age ${sim - 1} and it lasts in only ${Math.round(FIRE.chance(p, sim - 1) * 100)}.</p>` : '</p>'));
   $('sAge').textContent = sim === null ? 'Not yet' : 'Age ' + sim;
-  $('sChanceLab').textContent = `Retire at age ${p.goalAge}: money lasts`;
+  $('sChanceLab').textContent = `Retire at Age ${p.goalAge}: Money Lasts`;
   $('sChance').textContent = pct(r.chanceAtGoal);
 
   $('rFin').textContent = money(r.fiNumber);
   $('rFinHow').textContent = `${money(r.spending.withdrawBeforeSS)} a year ÷ ${p.wr}% withdrawal`;
 
-  $('rSimLab').textContent = 'Safe retirement age';
+  $('rSimLab').textContent = 'Safe Retirement Age';
   $('rSim').textContent = sim === null ? `Not by age ${p.planAge}` : 'Age ' + sim;
   $('rSimHow').textContent = sim === null ? `No age lasts to ${p.planAge} yr old in ${p.successTarget} of 100 simulations` : `Money lasts to ${p.planAge} yr old in ${p.successTarget} of 100 simulations`;
 
   $('rAge').textContent = rule === null ? `Not by age ${p.planAge}` : 'Age ' + fmtAge(rule);
   if (rule === null) $('rAgeHow').textContent = 'Try saving more or spending less';
-  else $('rAgeHow').textContent = `If every year is average. ${r.chanceAtRule * 100 < p.successTarget ? 'Only ' : ''}${pct(r.chanceAtRule)} chance`;
+  else $('rAgeHow').textContent = `If every year earns the average return. Works in ${Math.round(r.chanceAtRule * 100)} of 100 simulations.`;
 
   const n100 = (x) => Math.round(x * 100);
   if (sim === null) {
@@ -309,7 +310,7 @@ function renderResults(p, r) {
   const cg = n100(r.chanceAtGoal);
   $('chanceInfo').innerHTML = `<p>If you stop working at age ${p.goalAge}, this is how often your money lasts to age ${p.planAge} across 100 simulations of good and bad market years.</p>` +
     `<p><b>Example:</b> ${cg}% means the money lasts in ${cg} of 100 and runs out early in ${100 - cg}.</p>`;
-  $('rChanceLab').textContent = `If you retire at age ${p.goalAge}`;
+  $('rChanceLab').textContent = `If You Retire at Age ${p.goalAge}`;
   $('rChance').textContent = pct(r.chanceAtGoal);
   $('rChanceHow').textContent = `Chance your money lasts to age ${p.planAge}`;
 
@@ -320,14 +321,14 @@ function renderResults(p, r) {
   drawChart($('chart'), {
     from: p.currentAge, to: p.planAge,
     lines: [{ start: p.currentAge, vals: lo, color: 'var(--sky)', width: 2.5 }, { start: p.currentAge, vals: mid, color: 'var(--sage)' }],
-    hline: { v: r.fiNumber }, vline: { age: r.chartAge, label: 'Retire at age ' + r.chartAge }
+    hline: { v: r.fiNumber }, vline: { age: r.chartAge, label: 'Retire at Age ' + r.chartAge }
   });
   $('chart').setAttribute('aria-label', `Portfolio by age, retiring at age ${r.chartAge}. ` + (out === null ? `Money lasts past age ${p.planAge} at the expected return.` : `Money runs out at age ${out} at the expected return.`));
 
   const sp = r.spending;
   const parts = [
-    ['Living, rent included', sp.living, '#A9C9B5'],
-    [`Healthcare, ${TIER_NAME[p.healthTier].toLowerCase()} tier` + (p.people === 2 ? ', two people' : ''), sp.health, '#9DBCD6'],
+    ['Living, Rent Included', sp.living, '#A9C9B5'],
+    [`Healthcare, ${TIER_NAME[p.healthTier]} Tier` + (p.people === 2 ? ', Two People' : ''), sp.health, '#9DBCD6'],
     ['Travel', sp.travel, '#EBC3A6'],
     ['Other', sp.other, '#CFCBD8']
   ].filter((x) => x[1] > 0);
@@ -354,11 +355,11 @@ function renderResults(p, r) {
 
   const tierUp = p.healthTier === 'high' ? 'mid' : p.healthTier === 'mid' ? 'high' : 'mid';
   const variants = [
-    ['Return 1% higher', { returnPct: p.returnPct + 1 }],
-    ['Spend $5k less a year', { living: Math.max(0, p.living - 5000) }],
-    [`Healthcare at ${TIER_NAME[tierUp].toLowerCase()} tier`, { healthCost: p.healthTiers[tierUp] }],
-    ['Inflation now 1% higher', { inflNow: p.inflNow + 1 }],
-    [`Withdrawal rate ${Math.round((p.wr + 0.5) * 10) / 10}%`, { wr: p.wr + 0.5 }]
+    ['Return 1% Higher', { returnPct: p.returnPct + 1 }],
+    ['Spend $5k Less a Year', { living: Math.max(0, p.living - 5000) }],
+    [`Healthcare at ${TIER_NAME[tierUp]} Tier`, { healthCost: p.healthTiers[tierUp] }],
+    ['Inflation Now 1% Higher', { inflNow: p.inflNow + 1 }],
+    [`Withdrawal Rate ${Math.round((p.wr + 0.5) * 10) / 10}%`, { wr: p.wr + 0.5 }]
   ];
   $('sens').innerHTML = variants.map(([label, change]) => {
     const v = FIRE.ruleFiAge(Object.assign({}, p, change));
@@ -386,29 +387,29 @@ function renderCompare() {
   if (one) return;
   $('picks').innerHTML = state.scenarios.map((s) => {
     const on = state.compare.includes(s.id);
-    return `<label class="check"><input type="checkbox" data-pick="${esc(s.id)}"${on ? ' checked' : ''}${!on && state.compare.length >= 3 ? ' disabled' : ''}>${esc(s.name || 'Unnamed plan')}</label>`;
+    return `<label class="check"><input type="checkbox" data-pick="${esc(s.id)}"${on ? ' checked' : ''}${!on && state.compare.length >= 3 ? ' disabled' : ''}>${esc(s.name || 'Unnamed Plan')}</label>`;
   }).join('');
   const list = state.compare.map((id) => state.scenarios.find((s) => s.id === id));
   if (!list.length) { $('cmpTable').innerHTML = ''; drawChart($('cmpChart'), { from: 30, to: 90, lines: [] }); $('cmpLegend').innerHTML = ''; return; }
   const rows = list.map((s) => { const p = params(s); return { s: s, p: p, r: FIRE.summary(p, { bands: false, chartAt: 'fi' }) }; });
   const from = Math.min(...rows.map((x) => x.p.currentAge)), to = Math.max(...rows.map((x) => x.p.planAge));
   drawChart($('cmpChart'), { from: from, to: to, lines: rows.map((x, i) => ({ start: x.p.currentAge, vals: x.r.expected.balances.map((v) => Math.max(0, v)), color: STYLES[i].color, dash: STYLES[i].dash })) });
-  $('cmpLegend').innerHTML = rows.map((x, i) => `<span><i style="border-top:3px ${STYLES[i].css} ${STYLES[i].color}"></i>${esc(x.s.name || 'Unnamed plan')}</span>`).join('');
+  $('cmpLegend').innerHTML = rows.map((x, i) => `<span><i style="border-top:3px ${STYLES[i].css} ${STYLES[i].color}"></i>${esc(x.s.name || 'Unnamed Plan')}</span>`).join('');
   const cityName = (p) => CITY[p.city] ? CITY[p.city].name.split(',')[0] : 'Own numbers';
   const lines = [
     ['City', (x) => esc(cityName(x.p))],
     ['Lifestyle', (x) => LIFE_NAME[x.p.lifestyle]],
     ['Healthcare', (x) => TIER_NAME[x.p.healthTier]],
     ['Return', (x) => x.p.returnPct + '%'],
-    ['Spend a year', (x) => short(x.r.spending.total)],
-    ['Savings goal', (x) => short(x.r.fiNumber)],
-    ['Safe age', (x) => x.r.simFiAge === null ? '–' : `<b>Age ${x.r.simFiAge}</b> <span class="small">(${x.p.successTarget}%)</span>`],
-    ['Earliest age, best case', (x) => x.r.ruleFiAge === null ? '–' : 'Age ' + fmtAge(x.r.ruleFiAge) + ` <span class="small">(${pct(x.r.chanceAtRule)})</span>`],
-    ['Chance money lasts if you retire at goal age', (x) => pct(x.r.chanceAtGoal) + ` <span class="small">(age ${x.p.goalAge})</span>`],
-    ['Money lasts to', (x) => x.r.expected.ranOutAge === null ? `Past age ${x.p.planAge}` : `Age ${x.r.expected.ranOutAge}`]
+    ['Spend a Year', (x) => short(x.r.spending.total)],
+    ['Savings Goal', (x) => short(x.r.fiNumber)],
+    ['Safe Age', (x) => x.r.simFiAge === null ? '–' : `<b>Age ${x.r.simFiAge}</b> <span class="small">(${x.p.successTarget}%)</span>`],
+    ['Earliest Age, Best Case', (x) => x.r.ruleFiAge === null ? '–' : 'Age ' + fmtAge(x.r.ruleFiAge) + ` <span class="small">(${pct(x.r.chanceAtRule)})</span>`],
+    ['Chance Money Lasts If You Retire at Goal Age', (x) => pct(x.r.chanceAtGoal) + ` <span class="small">(age ${x.p.goalAge})</span>`],
+    ['Money Lasts To', (x) => x.r.expected.ranOutAge === null ? `Past age ${x.p.planAge}` : `Age ${x.r.expected.ranOutAge}`]
   ];
   const w = Math.floor(66 / rows.length);
-  $('cmpTable').innerHTML = `<thead><tr><th scope="col" style="width:34%"><br></th>${rows.map((x, i) => `<th scope="col" style="width:${w}%;color:${STYLES[i].ink}">${esc(x.s.name || 'Unnamed plan')}</th>`).join('')}</tr></thead><tbody>` +
+  $('cmpTable').innerHTML = `<thead><tr><th scope="col" style="width:34%"><br></th>${rows.map((x, i) => `<th scope="col" style="width:${w}%;color:${STYLES[i].ink}">${esc(x.s.name || 'Unnamed Plan')}</th>`).join('')}</tr></thead><tbody>` +
     lines.map(([lab, f]) => `<tr><th scope="row">${lab}</th>${rows.map((x) => `<td>${f(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
 }
 $('cmpAdd').addEventListener('click', () => {
