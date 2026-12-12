@@ -33,6 +33,8 @@ h2{margin:0;font-size:16px;font-weight:600}
 .strip>*{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:2px}.strip b{display:block;font-size:clamp(16px,4.8vw,19px);line-height:1.2;white-space:nowrap}
 .strip .fi b{font-weight:800}
 .labT{display:block;min-width:0}
+.strip.off{display:none}
+.btn.wide{width:100%;margin-bottom:10px}
 .stripInfo{margin-top:8px}
 main section[data-view]{display:none;padding-top:16px}
 main section[data-view].on{display:flex;flex-direction:column;gap:14px}
@@ -115,7 +117,7 @@ nav a[aria-current=page] svg{stroke-width:2.6}
 <header>
   <div class="top"><h1 id="title">Your Plan</h1><span class="todayTag"><b>Today's</b> Dollars</span></div>
   <div class="chips" id="chips" role="group" aria-label="Your plans"></div>
-  <div class="strip">
+  <div class="strip" id="strip">
     <span><span class="small">Savings Goal</span><b id="sFin">–</b></span>
     <span class="fi"><span class="labT small"><span id="sAgeLab">Safe Age</span><button type="button" class="info" data-info="sInfo" aria-expanded="false" aria-controls="sInfo" aria-label="What the safe age means"><span aria-hidden="true">i</span></button></span><b id="sAge">–</b></span>
     <span><span class="labT small"><span id="sChanceLab">Chance If You Retire at Your Goal</span><button type="button" class="info" data-info="sChanceInfo" aria-expanded="false" aria-controls="sChanceInfo" aria-label="What this chance means"><span aria-hidden="true">i</span></button></span><b id="sChance">–</b></span>
@@ -197,8 +199,9 @@ nav a[aria-current=page] svg{stroke-width:2.6}
     <div class="row"><label for="oneOffAge">At Age (0 for None)</label><div class="fld"><input id="oneOffAge" type="number" inputmode="numeric" data-k="oneOffAge"></div></div>
   </div>
 
+  <a class="btn wide" href="#results" id="seeResults" style="display:flex;align-items:center;justify-content:center;text-decoration:none">See My Results</a>
   <div class="btns">
-    <button type="button" class="btn" id="saveNew">Save as a New Plan</button>
+    <button type="button" class="btn ghost" id="saveNew">Save as a New Plan</button>
     <button type="button" class="btn ghost" id="resetOne">Reset This Plan</button>
     <button type="button" class="btn warn" id="delOne">Delete This Plan</button>
   </div>
@@ -309,8 +312,8 @@ nav a[aria-current=page] svg{stroke-width:2.6}
   <a href="#compare" data-nav="compare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg><span>3. Compare Plans</span></a>
 </div></nav>
 
-<script src="cities.js?v=18"></script>
-<script src="engine.js?v=18"></script>
-<script src="app.js?v=18"></script>
+<script src="cities.js?v=19"></script>
+<script src="engine.js?v=19"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>

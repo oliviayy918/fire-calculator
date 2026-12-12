@@ -452,6 +452,7 @@ function show(v) {
   view = v;
   for (const s of document.querySelectorAll('section[data-view]')) s.classList.toggle('on', s.dataset.view === v);
   for (const a of document.querySelectorAll('[data-nav]')) { if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  $('strip').classList.toggle('off', v === 'plan');
   $('title').textContent = { plan: 'Your Plan', results: 'Your Results', compare: 'Compare Plans' }[v];
   if (v === 'compare') renderCompare();
   for (const id of ['chart', 'cmpChart']) drawChart($(id));
