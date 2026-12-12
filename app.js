@@ -274,7 +274,7 @@ function renderResults(p, r) {
   const rule = r.ruleFiAge;
   const sim = r.simFiAge;
   $('sFin').textContent = short(r.fiNumber);
-  $('sAgeLab').textContent = `Safe age (${p.successTarget}%)`;
+  $('sNote').textContent = sim === null ? `Safe age: no age lets your money last to age ${p.planAge} in ${p.successTarget} of 100 simulations.` : `Safe age: your money lasts to age ${p.planAge} in ${p.successTarget} of 100 simulations.`;
   $('sAge').textContent = sim === null ? 'Not yet' : 'Age ' + sim;
   $('sChanceLab').textContent = `Retire at age ${p.goalAge}: money lasts`;
   $('sChance').textContent = pct(r.chanceAtGoal);
@@ -316,11 +316,10 @@ function renderResults(p, r) {
   for (const b of document.querySelectorAll('[data-chart]')) b.setAttribute('aria-pressed', String(b.dataset.chart === state.chartAt));
   const out = r.expected.ranOutAge;
   $('rLasts').textContent = out === null ? `Lasts past age ${p.planAge} at the expected return` : `Runs out at age ${out} at the expected return`;
-  const lo = r.bands.map((b) => b.p10), hi = r.bands.map((b) => b.p90), mid = r.bands.map((b) => b.p50);
+  const lo = r.bands.map((b) => b.p10), mid = r.bands.map((b) => b.p50);
   drawChart($('chart'), {
     from: p.currentAge, to: p.planAge,
-    band: { start: p.currentAge, lo: lo, hi: hi },
-    lines: [{ start: p.currentAge, vals: mid, color: 'var(--sage)' }],
+    lines: [{ start: p.currentAge, vals: lo, color: 'var(--sky)', width: 2.5 }, { start: p.currentAge, vals: mid, color: 'var(--sage)' }],
     hline: { v: r.fiNumber }, vline: { age: r.chartAge, label: 'Retire at age ' + r.chartAge }
   });
   $('chart').setAttribute('aria-label', `Portfolio by age, retiring at age ${r.chartAge}. ` + (out === null ? `Money lasts past age ${p.planAge} at the expected return.` : `Money runs out at age ${out} at the expected return.`));
@@ -332,11 +331,26 @@ function renderResults(p, r) {
     ['Travel', sp.travel, '#EBC3A6'],
     ['Other', sp.other, '#CFCBD8']
   ].filter((x) => x[1] > 0);
-  $('rSpend').textContent = money(sp.total);
+  $('rWithdraw').textContent = money(sp.withdrawBeforeSS);
+  const ssLine = p.ssAmount > 0 && p.ssAge < p.planAge ? ` Drops to ${money(sp.withdrawAfterSS)} from age ${p.ssAge}, when your Social Security or pension starts.` : '';
+  $('rWithdrawHow').textContent = (p.tax > 0 ? `Your ${money(sp.total)} spending plus ${p.tax}% tax.` : 'Your spending, with no tax set.') + ssLine;
   $('spendBar').innerHTML = parts.map((x) => `<div style="width:${(x[1] / sp.total * 100).toFixed(1)}%;background:${x[2]}"></div>`).join('');
   $('spendBar').setAttribute('aria-label', parts.map((x) => `${x[0]} ${Math.round(x[1] / sp.total * 100)}%`).join(', '));
   $('spendList').innerHTML = parts.map((x) => `<div class="row"><span style="color:var(--mute)"><span class="dot" style="background:${x[2]}"></span>${esc(x[0])}</span><span>${money(x[1])}</span></div>`).join('') +
-    (p.tax > 0 ? `<div class="row small"><span>Plus ${p.tax}% tax, so you withdraw</span><span>${money(sp.withdrawBeforeSS)}</span></div>` : '');
+    `<div class="row subtot"><span>Spending</span><span>${money(sp.total)}</span></div>` +
+    (p.tax > 0 ? `<div class="row"><span style="color:var(--mute)">Tax at ${p.tax}%</span><span>${money(sp.withdrawBeforeSS - sp.total)}</span></div>` : '');
+  const yrs = Math.max(0, p.goalAge - p.currentAge);
+  $('savInfo').innerHTML = `<p>You add this every year until you retire, then it stops. Each result stops it at its own age: the safe age, the earliest age or your goal age.</p>` +
+    `<p>It's in today's dollars, so it keeps up with inflation on its own. Use the next box only if you expect to save more than that, for example from raises.</p>` +
+    `<p><b>Example:</b> saving ${money(p.annualSavings)} a year from age ${p.currentAge} and retiring at age ${p.goalAge} counts ${yrs} year${yrs === 1 ? '' : 's'} of saving.</p>`;
+  $('wrInfo').innerHTML = `<p>The share of your savings you take out each year in retirement. Your savings goal is your yearly withdrawal divided by this rate, so a lower rate means a bigger goal and a safer plan. It sets the savings goal and the best-case age; the safe age comes from the simulations.</p>` +
+    `<p><b>Common picks:</b></p><ul><li>4%: the classic rule for a 30-year retirement, like retiring at age 65</li><li>3.5%: about 40 years, like retiring at age 50</li><li>3 to 3.25%: 50 years or more, like retiring in your 30s or early 40s</li></ul>` +
+    `<p><b>Example:</b> at ${p.wr}%, withdrawing ${money(sp.withdrawBeforeSS)} a year needs ${money(r.fiNumber)}.</p>`;
+  $('taxInfo').innerHTML = `<p>The average share of your withdrawals that goes to tax, across all your accounts. The app takes out enough to cover your spending plus this tax.</p>` +
+    `<p><b>What it covers:</b> the money you take out of savings and investments to pay for your yearly spending. Enter Social Security or a pension as what you keep after tax, because it isn't taxed again here.</p>` +
+    `<p><b>Rough guide for US accounts:</b></p><ul><li>Roth IRA or HSA: 0%</li><li>Regular brokerage account: often 0 to 10%, since only the gain is taxed, at 0% or 15% federal for most people</li><li>Traditional 401(k) or IRA: often 8 to 15% on $60,000 to $100,000 a year</li><li>A mix of accounts: often 5 to 15%</li></ul>` +
+    `<p>Add your state's tax, or the tax of the country you move to. US citizens and green card holders still file US tax when living abroad.</p>` +
+    `<p><b>Example:</b> at ${p.tax}%, spending ${money(sp.total)} means withdrawing ${money(sp.withdrawBeforeSS)}.</p>`;
 
   const tierUp = p.healthTier === 'high' ? 'mid' : p.healthTier === 'mid' ? 'high' : 'mid';
   const variants = [
