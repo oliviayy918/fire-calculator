@@ -277,7 +277,8 @@ function renderResults(p, r) {
   $('sFin').textContent = short(r.fiNumber);
   $('sInfo').innerHTML = `<p>The safe age is the first age where your money lasts to age ${p.planAge} in at least ${p.successTarget} of 100 simulations of good and bad market years.</p>` + (sim === null ? `<p>No age reaches ${p.successTarget} of 100 here. Try saving more or spending less.</p>` : `<p><b>Example:</b> retire at age ${sim} and your money lasts in ${Math.round(FIRE.chance(p, sim) * 100)} of 100.` + (sim > p.currentAge ? ` Retire at age ${sim - 1} and it lasts in only ${Math.round(FIRE.chance(p, sim - 1) * 100)}.</p>` : '</p>'));
   $('sAge').textContent = sim === null ? 'Not yet' : 'Age ' + sim;
-  $('sChanceLab').textContent = `Retire at Age ${p.goalAge}: Money Lasts`;
+  $('sChanceLab').textContent = `Chance If You Retire at Age ${p.goalAge}`;
+  $('sChanceInfo').innerHTML = `<p>If you stop working at age ${p.goalAge}, your money lasts to age ${p.planAge} in ${Math.round(r.chanceAtGoal * 100)} of 100 simulations of good and bad market years.</p>`;
   $('sChance').textContent = pct(r.chanceAtGoal);
 
   $('rFin').textContent = money(r.fiNumber);
@@ -289,7 +290,7 @@ function renderResults(p, r) {
 
   $('rAge').textContent = rule === null ? `Not by age ${p.planAge}` : 'Age ' + fmtAge(rule);
   if (rule === null) $('rAgeHow').textContent = 'Try saving more or spending less';
-  else $('rAgeHow').textContent = `If every year earns the average return. Works in ${Math.round(r.chanceAtRule * 100)} of 100 simulations.`;
+  else $('rAgeHow').textContent = 'If every year earns the average return';
 
   const n100 = (x) => Math.round(x * 100);
   if (sim === null) {
